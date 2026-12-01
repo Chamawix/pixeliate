@@ -90,7 +90,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install test dependencies
-        run: pip install pytest pillow numpy
+        run: pip install pytest pillow numpy pyyaml
       - name: Copy pixeliate/ outside the checkout, run the job tests and node --check
         run: python tools/clone_check.py
       - name: No personal path, key or model file in the tree
@@ -123,7 +123,7 @@ jobs:
         run: cargo build
       - name: Job tests (docs/RELEASING.md section 3)
         run: |
-          pip install pytest pillow numpy
+          pip install pytest pillow numpy pyyaml
           python -m pytest -q test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_build_runtime.py test/test_cross_platform.py
 
   build-macos:
@@ -148,5 +148,5 @@ jobs:
         run: cargo build
       - name: Job tests (docs/RELEASING.md section 3)
         run: |
-          pip install pytest pillow numpy
+          pip install pytest pillow numpy pyyaml
           python -m pytest -q test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_build_runtime.py test/test_cross_platform.py

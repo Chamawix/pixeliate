@@ -29,7 +29,7 @@ TEST_FILES = [
     "test_engines", "test_slots", "test_px_archetypes", "test_community_workflows",
     "test_locales", "test_nodepack", "test_gen_jobs", "test_jobs", "test_comfy_locate",
     "test_px3d_lotA", "test_retouch", "test_bump_version", "test_video_cleanup", "test_element_looks", "test_px3d_lotB",
-    "test_setup_github", "test_install_report", "test_build_runtime", "test_cross_platform",
+    "test_setup_github", "test_install_report", "test_build_runtime", "test_cross_platform", "test_export_update",
 ]
 # Ce qui ne doit plus remonter au-dessus de pixeliate/ (ou dependre de l'arbre de recherche) dans l'app.
 FORBIDDEN = [r"parents\[2\]", r"parents\[3\]", r"import pixelrig", r"from pixelrig"]

@@ -68,7 +68,8 @@ def test_dossier_enregistre_invalide_retombe_sur_la_detection(isolated):
     assert Path(found["root"]) == auto_root
 
 
-def test_la_detection_saute_les_dossiers_qui_ne_sont_pas_comfyui(isolated):
+def test_la_detection_saute_les_dossiers_qui_ne_sont_pas_comfyui(isolated, monkeypatch):
+    monkeypatch.setattr(comfy_locate, "is_windows", lambda: True)    # the portable layout is Windows-only
     not_comfy = isolated / "ComfyUI_notes"
     not_comfy.mkdir()
     real = make_comfy(isolated, "ComfyUI_windows_portable", embedded_python=True)

@@ -15,7 +15,13 @@ git push -u origin main
 python tools/setup_github.py --apply                      # labels, milestones, protection of main (docs/MAINTAINING.md)
 ```
 
-After this first push, every change reaches `main` through a pull request (docs/MAINTAINING.md).
+After this first push, every change reaches `main` through a pull request (docs/MAINTAINING.md). To carry
+changes from a private working tree into the public clone, never empty the clone:
+
+```bash
+python tools/export_public.py --update ../pixeliate-public   # copies what changed, deletes what left, keeps .git
+cd ../pixeliate-public && git switch -c fix/short-name && git status   # read it, then commit, push, open a PR
+```
 
 The exporter leaves out build output, local work, the author's experiment scripts in `test/` and anything that
 looks like a model or a personal path. If the scan blocks, fix the source file it names and run it again.
@@ -57,7 +63,7 @@ installers to one draft release. Linux and macOS builds are unsigned and marked 
 
 ## 3. Before tagging
 
-- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py`
+- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py test/test_export_update.py`
 - [ ] `python tools/clone_check.py` and `python tools/community_workflows.py check --strict`
 - [ ] `npm run build:debug && npm run test:e2e`
 - [ ] `cargo test --lib` in `src-tauri/`

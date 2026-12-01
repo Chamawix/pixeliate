@@ -3,14 +3,17 @@
 
     python tools/export_public.py --out E:/somewhere/pixeliate-public
     python tools/export_public.py --scan-only          # only report what would block a publication
+    python tools/export_public.py --update E:/somewhere/pixeliate   # sync an existing clone, keep its .git
 
 1. copies the tree, leaving out build output, local work, personal experiments and the old model-loading scripts
    (see EXCLUDE_DIRS / TEST_ALLOW below);
 2. scans every copied text file for personal paths, user names and secrets, and REFUSES (exit 1, nothing left in
    --out) if it finds one. Fix the source, run again.
 
-To publish: `git init` inside the exported folder, commit, add the empty GitHub repository as `origin`, push.
-The exported folder has no history, so no old commit can leak anything.
+First publication: `git init` inside the exported folder, commit, add the empty GitHub repository as `origin`,
+push. The exported folder has no history, so no old commit can leak anything.
+After that, never empty the clone: `--update` copies what changed, deletes what left, and keeps `.git`;
+read `git status` there, then commit on a branch and open a pull request (docs/MAINTAINING.md).
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ TEST_ALLOW = {"conftest.py", "pytest.ini", "test_engines.py", "test_slots.py", "
               "test_community_workflows.py", "test_locales.py", "test_nodepack.py", "test_gen_jobs.py",
               "test_jobs.py", "test_comfy_locate.py", "test_px3d_lotA.py", "test_px3d_lotB.py", "test_retouch.py",
               "test_bump_version.py", "test_video_cleanup.py", "test_element_looks.py", "test_setup_github.py",
-              "test_install_report.py", "test_build_runtime.py", "test_cross_platform.py"}
+              "test_install_report.py", "test_export_update.py", "test_build_runtime.py", "test_cross_platform.py"}
 TEXT_SUFFIXES = {".py", ".js", ".mjs", ".ts", ".rs", ".json", ".md", ".toml", ".yml", ".yaml", ".html", ".css",
                  ".txt", ".bat", ".ps1", ".cfg", ".ini"}
 
@@ -119,11 +122,40 @@ def scan(paths: list[Path]) -> list[str]:
     return problems
 
 
-def main() -> int:
+def update(selected: list[Path], repo: Path) -> dict[str, list[str]]:
+    """Bring an existing clone of the public repository in line with the selection, keeping its .git.
+
+    Files that changed or are new are copied; files the clone tracks but the selection no longer has are
+    deleted. Nothing outside the clone is touched, nothing is committed: read `git status` there, then commit.
+    """
+    import subprocess
+    want = {path.relative_to(ROOT).as_posix(): path for path in selected}
+    tracked = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, text=True,
+                             check=True).stdout.split("\0")
+    report = {"added": [], "changed": [], "deleted": []}
+    for rel, src in want.items():
+        dest = repo / rel
+        if not dest.exists():
+            report["added"].append(rel)
+        elif dest.read_bytes() != src.read_bytes():
+            report["changed"].append(rel)
+        else:
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+    for rel in tracked:
+        if rel and rel not in want and (repo / rel).is_file():
+            (repo / rel).unlink()
+            report["deleted"].append(rel)
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", help="folder to create (must be empty or missing, outside pixeliate/)")
+    ap.add_argument("--update", help="an existing clone of the public repository: sync the files, keep its .git")
     ap.add_argument("--scan-only", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     selected = files()
     problems = scan(selected)
     print("%d files selected, %d blocking findings" % (len(selected), len(problems)))
@@ -133,6 +165,19 @@ def main() -> int:
         print("... and %d more" % (len(problems) - 80))
     if problems:
         return 1
+    if args.update:
+        repo = Path(args.update).resolve()
+        if ROOT in repo.parents or repo == ROOT:
+            sys.exit("--update must be outside pixeliate/")
+        if not (repo / ".git").exists():
+            sys.exit("%s is not a git clone (no .git): use --out for a new folder" % repo)
+        report = update(selected, repo)
+        for kind in ("added", "changed", "deleted"):
+            for rel in report[kind]:
+                print("%-8s %s" % (kind, rel))
+        print("%d added, %d changed, %d deleted in %s (nothing committed)"
+              % (len(report["added"]), len(report["changed"]), len(report["deleted"]), repo))
+        return 0
     if args.scan_only or not args.out:
         return 0
     out = Path(args.out).resolve()
