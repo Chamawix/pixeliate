@@ -82,3 +82,12 @@ def test_only_filters_steps(capsys):
     out = capsys.readouterr().out
     assert "== milestones" in out and "== labels" not in out
     assert out.count("repos/Chamawix/pixeliate/milestones") == len(setup_github.MILESTONES)
+
+
+def test_every_github_yaml_file_parses():
+    """GitHub refuses a whole workflow on one YAML mistake (a colon in a step name broke release.yml once)."""
+    yaml = __import__("pytest").importorskip("yaml")
+    files = sorted((ROOT / ".github").rglob("*.yml"))
+    assert files
+    for path in files:
+        yaml.safe_load(path.read_text(encoding="utf-8"))

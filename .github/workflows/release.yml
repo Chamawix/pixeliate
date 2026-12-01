@@ -32,7 +32,7 @@ jobs:
       - name: Nothing personal in the tree
         run: python tools/export_public.py --scan-only
 
-      - name: Create the draft release (once: the build jobs add their files to it)
+      - name: "Create the draft release (once: the build jobs add their files to it)"
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
