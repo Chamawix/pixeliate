@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixeliate</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="stylesheet" href="/src/creer-ui.css" />
+  <!-- DEV ONLY: browser mock harness. Inert inside real Tauri. -->
+  <script type="module" src="/src/tauri-mock.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ════════ TOP MENU BAR ════════ -->
+    <header class="menubar">
+      <div class="menubar-left">
+        <span class="logo">◆ Pixeliate</span>
+        <nav class="menu-nav">
+          <div class="menu-item" data-menu="file"><span data-i18n="menu.file">File</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="edit"><span data-i18n="menu.edit">Edit</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="view"><span data-i18n="menu.view">View</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="image"><span data-i18n="menu.image">Image</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="layer"><span data-i18n="menu.layer">Layer</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="anim"><span data-i18n="menu.anim">Animation</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="ai"><span data-i18n="menu.ai">AI</span><span class="menu-chevron"></span></div>
+          <div class="menu-item" data-menu="help"><span data-i18n="menu.help">Help</span><span class="menu-chevron"></span></div>
+        </nav>
+      </div>
+      <div class="menubar-right">
+        <button id="btn-save" class="mb-btn" data-i18n-title="tooltip.save_project"></button>
+        <button id="btn-export" class="mb-btn" data-i18n-title="tooltip.export_png"></button>
+        <span class="mb-sep"></span>
+        <button id="btn-undo" class="mb-btn" data-i18n-title="tooltip.undo" disabled></button>
+        <button id="btn-redo" class="mb-btn" data-i18n-title="tooltip.redo" disabled></button>
+        <span class="mb-sep"></span>
+        <button id="btn-grid" class="mb-btn" data-i18n-title="tooltip.toggle_grid"></button>
+        <button id="btn-tile-preview" class="mb-btn" data-i18n-title="tooltip.toggle_tile_preview"></button>
+        <button id="btn-chat-toggle" class="mb-btn" data-i18n-title="tooltip.chat_toggle"></button>
+        <span class="mb-sep"></span>
+        <button id="btn-model-manager" class="mb-btn" data-i18n-title="tooltip.model_manager"></button>
+        <button id="btn-preferences" class="mb-btn" data-i18n-title="tooltip.preferences"></button>
+      </div>
+    </header>
+
+    <!-- ════════ DROPDOWN MENUS (rendered by JS, but container here) ════════ -->
+    <div id="menu-dropdown" class="menu-dropdown" style="display:none;"></div>
+    <div id="dock-dropdown" class="dock-dropdown" style="display:none;"></div>
+
+    <!-- ════════ MAIN LAYOUT: TOOL DOCK | LEFT PANEL | CANVAS | RIGHT PANEL ════════ -->
+    <main class="main">
+      <!-- Vertical tool dock -->
+      <nav class="tool-dock" id="tool-dock">
+        <div class="dock-group" data-group="draw">
+          <button id="btn-pencil" class="dock-btn active" data-tool="pencil" data-i18n-title="tooltip.pencil"></button>
+          <button id="btn-eraser" class="dock-btn" data-tool="eraser" data-i18n-title="tooltip.eraser"></button>
+          <button id="btn-fill" class="dock-btn" data-tool="fill" data-i18n-title="tooltip.fill"></button>
+          <button id="btn-eyedropper" class="dock-btn" data-tool="eyedropper" data-i18n-title="tooltip.eyedropper"></button>
+          <button id="btn-line" class="dock-btn" data-tool="line" data-i18n-title="tooltip.line"></button>
+          <button id="btn-rect" class="dock-btn" data-tool="rect" data-i18n-title="tooltip.rectangle"></button>
+          <button id="btn-ellipse" class="dock-btn" data-tool="ellipse" data-i18n-title="tooltip.ellipse"></button>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group" data-group="select">
+          <button id="btn-rect-select" class="dock-btn" data-tool="rect-select" data-i18n-title="tooltip.rect_select"></button>
+          <button id="btn-lasso" class="dock-btn" data-tool="lasso" data-i18n-title="tooltip.lasso"></button>
+          <button id="btn-magic-wand" class="dock-btn" data-tool="magic-wand" data-i18n-title="tooltip.magic_wand"></button>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group" data-group="edit">
+          <button id="btn-inpaint" class="dock-btn" data-tool="inpaint" data-i18n-title="tooltip.inpaint_mask"></button>
+        </div>
+        <div class="dock-spacer"></div>
+        <div class="dock-group" data-group="overflow">
+          <button id="btn-dock-more" class="dock-btn dock-more" data-i18n-title="tooltip.more_tools"></button>
+        </div>
+      </nav>
+
+      <!-- Left panel: color picker -->
+      <aside class="panel left-panel">
+        <h3 data-i18n="panel.color">Color</h3>
+        <div class="hsv-picker">
+          <canvas id="sv-canvas" width="140" height="140"></canvas>
+          <input type="range" id="hue-slider" min="0" max="359" value="300" class="hue-slider" />
+        </div>
+        <div class="color-info">
+          <div class="color-preview" id="color-preview" style="background:#ff00ff"></div>
+          <input type="text" id="hex-input" value="#FF00FF" maxlength="7" class="hex-input" />
+          <input type="color" id="color-picker-native" value="#ff00ff" class="native-color" />
+        </div>
+        <div class="fill-mode-row">
+          <label><input type="checkbox" id="fill-shape" /> <span data-i18n="panel.fill_shapes">Fill shapes</span></label>
+        </div>
+        <h3 style="margin-top: 12px;" data-i18n="panel.recent">Recent</h3>
+        <div class="recent-colors" id="recent-colors"></div>
+        <h3 style="margin-top: 12px;" data-i18n="panel.palette">Palette</h3>
+        <div class="color-grid" id="color-grid"></div>
+        <div class="palette-buttons">
+          <button id="btn-palette-save" class="layer-btn" data-i18n-title="tooltip.palette_save">💾</button>
+          <button id="btn-palette-load" class="layer-btn" data-i18n-title="tooltip.palette_load">📂</button>
+          <button id="btn-palette-quantize" class="layer-btn" data-i18n-title="tooltip.palette_quantize">🎨</button>
+        </div>
+      </aside>
+
+      <!-- Center: canvas -->
+      <section class="canvas-area" id="canvas-area">
+        <!-- Propagation bar — shown when the master frame of a generated
+             direction has been edited -->
+        <div class="propag-bar" id="propag-bar" style="display:none;">
+          <span class="propag-spark" aria-hidden="true">✨</span>
+          <span class="propag-text" id="propag-text"></span>
+          <button type="button" id="propag-dir" class="ai-btn-secondary propag-btn"></button>
+          <button type="button" id="propag-all" class="ai-btn-secondary propag-btn"></button>
+          <button type="button" id="propag-close" class="propag-close" title="×">✕</button>
+        </div>
+        <!-- The canvas scrolls inside this box; the zoom bar below stays put. -->
+        <div class="canvas-scroll" id="canvas-scroll">
+          <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="tile-preview-canvas" width="192" height="192" style="display:none; position:absolute; top:0; left:0; z-index:0; image-rendering: pixelated;"></canvas>
+            <canvas id="pixel-canvas" width="64" height="64"></canvas>
+            <canvas id="overlay-canvas" width="64" height="64"></canvas>
+            <canvas id="quality-overlay-canvas" width="64" height="64" style="pointer-events:none; position:absolute; left:0; top:0;"></canvas>
+            <canvas id="selection-canvas" width="64" height="64" style="display:none; pointer-events:none;"></canvas>
+            <canvas id="grid-canvas" width="640" height="640" style="display:none; pointer-events:none;"></canvas>
+          </div>
+        </div>
+        <div class="canvas-bottom-bar">
+          <div class="canvas-toolbar">
+            <button id="btn-zoom-out" class="zoom-btn" data-i18n-title="tooltip.zoom_out">−</button>
+            <span class="canvas-info" id="canvas-info">64×64 — 10x</span>
+            <button id="btn-zoom-in" class="zoom-btn" data-i18n-title="tooltip.zoom_in">+</button>
+            <button id="btn-zoom-fit" class="zoom-btn" data-i18n-title="tooltip.zoom_fit">⊡</button>
+            <span class="mb-sep" style="margin: 0 4px;"></span>
+            <select id="export-format-select" class="zoom-btn" data-i18n-title="tooltip.export_format" style="padding: 2px 6px; font-size: 11px;">
+              <option value="png">PNG</option>
+              <option value="bmp">BMP</option>
+              <option value="jpg">JPEG</option>
+            </select>
+            <select id="export-scale-select" class="zoom-btn" data-i18n-title="tooltip.export_scale" style="padding: 2px 6px; font-size: 11px;">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+              <option value="16" selected>16×</option>
+            </select>
+          </div>
+          <div class="sprite-preview-box">
+            <canvas id="preview-canvas" width="64" height="64"></canvas>
+            <span class="preview-label" data-i18n="canvas.preview_1x">Preview 1×</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right panel: tabbed Layers | Selection | AI | Chat -->
+      <aside class="panel right-panel" id="right-panel">
+        <div class="panel-resize-handle" id="right-panel-resize"></div>
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-tab="layers"></button>
+          <button class="panel-tab" data-tab="select"></button>
+          <button class="panel-tab" data-tab="creer"></button>
+          <button class="panel-tab" data-tab="quality"></button>
+          <!-- Legacy (Préférences › Général › Outils IA hérités) : shown only when that setting is on -->
+          <button class="panel-tab" data-tab="ai" id="tab-ai-btn" style="display:none;" data-i18n="proto.legacy.tab"></button>
+        </div>
+
+        <!-- Tab: Layers -->
+        <div class="panel-content" id="tab-layers" style="display:block;">
+          <h3 class="panel-heading" data-i18n="layers.heading">Layers</h3>
+          <div class="layer-list" id="layer-list"></div>
+          <div class="layer-buttons">
+            <button id="btn-layer-add" class="layer-btn" data-i18n-title="tooltip.layer_add"></button>
+            <button id="btn-layer-dup" class="layer-btn" data-i18n-title="tooltip.layer_dup"></button>
+            <button id="btn-layer-del" class="layer-btn" data-i18n-title="tooltip.layer_del"></button>
+            <button id="btn-layer-up" class="layer-btn" data-i18n-title="tooltip.layer_up"></button>
+            <button id="btn-layer-down" class="layer-btn" data-i18n-title="tooltip.layer_down"></button>
+            <button id="btn-layer-merge" class="layer-btn" data-i18n-title="tooltip.layer_merge"></button>
+          </div>
+        </div>
+
+        <!-- Tab: Selection -->
+        <div class="panel-content" id="tab-select" style="display:none;">
+          <h3 class="panel-heading" data-i18n="select.heading">Rect Select Shape</h3>
+          <div class="field-row">
+            <div class="field" style="flex:1;">
+              <label class="field-label" data-i18n="select.shape">Shape</label>
+              <select id="sel-shape" class="dropdown">
+                <option value="rect" data-i18n="select.shape.square">Square</option>
+                <option value="ellipse" data-i18n="select.shape.ellipse">Ellipse</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1;">
+              <label class="field-label" data-i18n="select.mode">Mode</label>
+              <select id="sel-mode" class="dropdown">
+                <option value="drag" data-i18n="select.mode.drag">Drag corner</option>
+                <option value="fixed" data-i18n="select.mode.fixed">Fixed size from center</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field" style="flex:1;">
+              <label class="field-label" data-i18n="select.width">Width (px)</label>
+              <input type="number" id="sel-w" value="16" min="1" max="256" />
+            </div>
+            <div class="field" style="flex:1;">
+              <label class="field-label" data-i18n="select.height">Height (px)</label>
+              <input type="number" id="sel-h" value="16" min="1" max="256" />
+            </div>
+          </div>
+
+          <h3 class="panel-heading" style="margin-top: 12px;" data-i18n="select.actions">Selection Actions</h3>
+          <div class="tool-grid">
+            <button id="btn-sel-all" class="ai-btn-secondary" data-i18n-title="tooltip.sel_all"></button>
+            <button id="btn-sel-none" class="ai-btn-secondary" data-i18n-title="tooltip.sel_none"></button>
+            <button id="btn-sel-invert" class="ai-btn-secondary" data-i18n-title="tooltip.sel_invert"></button>
+            <button id="btn-sel-grow" class="ai-btn-secondary" data-i18n-title="tooltip.sel_grow"></button>
+            <button id="btn-sel-shrink" class="ai-btn-secondary" data-i18n-title="tooltip.sel_shrink"></button>
+            <button id="btn-sel-feather" class="ai-btn-secondary" data-i18n-title="tooltip.sel_feather"></button>
+          </div>
+          <p class="hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+            <span aria-hidden="true">ⓘ</span>
+            <span data-i18n="select.hint">The active selection can be used as an inpaint mask. Choose a shape and a size above before dragging.</span>
+          </p>
+        </div>
+
+        <!-- Tab: Créer — chat-first generation surface -->
+        <div class="panel-content panel-flex" id="tab-creer" style="display:none;">
+          <div class="creer-head">
+            <label class="field-label" for="creer-flow" data-i18n="proto.creer.flow_label">Quoi veux-tu créer ?</label>
+            <div class="creer-top-row">
+              <select id="creer-flow" class="dropdown"></select>
+              <div class="seg" id="creer-mode">
+                <button type="button" class="seg-btn active" data-mode="simple" data-i18n="proto.creer.mode_simple">Simple</button>
+                <button type="button" class="seg-btn" data-mode="advanced" data-i18n="proto.creer.mode_advanced">Avancé</button>
+              </div>
+            </div>
+            <p class="hint creer-mode-hint" id="creer-mode-hint" data-i18n="proto.creer.mode_hint">Simple : l'essentiel. Avancé : le flux, ses étapes et le moteur de chaque étape.</p>
+            <div class="creer-advanced" id="creer-advanced" style="display:none;"></div>
+          </div>
+          <div class="creer-log" id="creer-log"></div>
+          <div class="creer-input-row">
+            <textarea id="creer-input" rows="2" data-i18n-placeholder="proto.creer.placeholder" placeholder="ex. un blob de feu"></textarea>
+            <button type="button" id="creer-send" class="chat-send-btn" data-i18n="proto.creer.send">Envoyer</button>
+          </div>
+        </div>
+
+        <!-- Tab: Qualité — measures on the whole animation -->
+        <div class="panel-content panel-flex" id="tab-quality" style="display:none;">
+          <div class="quality-head">
+            <label class="field-label" for="quality-scope" data-i18n="proto.quality.scope_label">Mesurer</label>
+            <select id="quality-scope" class="dropdown"></select>
+            <label class="quality-overlay-toggle">
+              <input type="checkbox" id="quality-overlay-toggle" />
+              <span data-i18n="proto.quality.overlay">Surligner sur la toile</span>
+            </label>
+          </div>
+          <div class="quality-body" id="quality-body"></div>
+        </div>
+
+        <!-- Legacy: the old AI panel (with sub-tabs: Character | Scene | Inpaint | Tile).
+             Hidden by default — reachable from the menu "IA > Outils avancés (ancien panneau)". -->
+        <div class="panel-content" id="tab-ai" style="display:none;">
+          <div class="ai-subtabs">
+            <button class="ai-subtab active" data-aisubtab="character"><span aria-hidden="true">🧙</span> <span data-i18n="ai.subtab.character">Character</span></button>
+            <button class="ai-subtab" data-aisubtab="creature"><span aria-hidden="true">🐾</span> <span data-i18n="ai.subtab.creature">Creature</span></button>
+            <button class="ai-subtab" data-aisubtab="scene"><span aria-hidden="true">🖼️</span> <span data-i18n="ai.subtab.scene">Scene</span></button>
+            <button class="ai-subtab" data-aisubtab="inpaint"><span aria-hidden="true">🎨</span> <span data-i18n="ai.subtab.inpaint">Inpaint</span></button>
+            <button class="ai-subtab" data-aisubtab="tile"><span aria-hidden="true">🧱</span> <span data-i18n="ai.subtab.tile">Tile</span></button>
+            <button class="ai-subtab" data-aisubtab="animation"><span aria-hidden="true">🎬</span> <span data-i18n="ai.subtab.animation">Animation</span></button>
+            <button class="ai-subtab" data-aisubtab="tools"><span aria-hidden="true">🛠️</span> <span data-i18n="ai.subtab.tools">Tools</span></button>
+          </div>
+
+          <!-- Scrollable area for AI subpanels -->
+          <div class="ai-subpanels-scroll">
+          <!-- AI Sub: Character Studio -->
+          <div class="ai-subpanel" id="aisub-character">
+            <label class="field-label" data-i18n="ai.template">Template</label>
+            <select id="char-template-select" class="dropdown">
+              <option value="custom" data-i18n="ai.template.custom" data-i18n-emoji="✏️">Custom</option>
+              <option value="knight" data-i18n="ai.template.knight" data-i18n-emoji="⚔️">Knight</option>
+              <option value="wizard" data-i18n="ai.template.wizard" data-i18n-emoji="🧙">Wizard</option>
+              <option value="archer" data-i18n="ai.template.archer" data-i18n-emoji="🏹">Archer</option>
+              <option value="warrior" data-i18n="ai.template.warrior" data-i18n-emoji="💪">Warrior</option>
+              <option value="rogue" data-i18n="ai.template.rogue" data-i18n-emoji="🗡️">Rogue</option>
+              <option value="mage" data-i18n="ai.template.mage" data-i18n-emoji="🔮">Mage</option>
+              <option value="ranger" data-i18n="ai.template.ranger" data-i18n-emoji="🌲">Ranger</option>
+              <option value="paladin" data-i18n="ai.template.paladin" data-i18n-emoji="🛡️">Paladin</option>
+              <option value="necromancer" data-i18n="ai.template.necromancer" data-i18n-emoji="💀">Necromancer</option>
+            </select>
+            <label class="field-label" data-i18n="ai.prompt">Prompt</label>
+            <textarea id="char-prompt-input" rows="3" placeholder="knight with sword and shield, fire emblem style, full body">knight with sword and shield, fire emblem style, full body</textarea>
+            <label class="field-label" data-i18n="ai.negative_prompt">Negative Prompt</label>
+            <textarea id="char-negative-input" rows="1" placeholder="blurry, text, watermark" style="font-size: 11px;"></textarea>
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.quality">Quality</label>
+                <select id="char-quality-select" class="dropdown">
+                  <option value="fast" data-i18n="ai.quality.fast" data-i18n-emoji="⚡">Fast</option>
+                  <option value="balanced" selected data-i18n="ai.quality.balanced" data-i18n-emoji="⚖️">Balanced</option>
+                  <option value="high" data-i18n="ai.quality.high" data-i18n-emoji="✨">High</option>
+                  <option value="ultra" data-i18n="ai.quality.ultra" data-i18n-emoji="💎">Ultra</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.seed">Seed</label>
+                <input type="number" id="char-seed-input" value="42" min="-1" />
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.batch">Batch</label>
+                <input type="number" id="char-batch-input" value="1" min="1" max="8" />
+              </div>
+            </div>
+            <label class="field-label" data-i18n="ai.loras">LoRAs</label>
+            <div class="lora-list" id="char-lora-list">
+              <p class="lora-empty" data-i18n="ai.loras_empty">No LoRAs loaded.</p>
+            </div>
+
+            <!-- Advanced quality settings -->
+            <details class="quality-advanced" style="margin-top: 8px;">
+              <summary class="field-label" style="cursor: pointer; user-select: none;">
+                <span aria-hidden="true">⚙️</span> <span data-i18n="ai.advanced">Advanced Quality Settings</span>
+              </summary>
+              <div class="field-row">
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.steps">Steps</label>
+                  <input type="number" id="char-steps-input" value="30" min="1" max="200" />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.guidance">Guidance</label>
+                  <input type="number" id="char-guidance-input" value="7.5" min="1" max="20" step="0.1" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" data-i18n="ai.colors">Colors</label>
+                <input type="number" id="char-colors-input" value="16" min="1" max="256" />
+              </div>
+              <!-- Marco hood: frozen recipe echo (read-only; editing lands with engine adapter) -->
+              <div class="field" style="margin-top: 8px;">
+                <label class="field-label" data-i18n="ai.engine_recipe">Engine &amp; recipe</label>
+                <div id="char-recipe-echo" style="font-size: 11px; opacity: 0.85; line-height: 1.5; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: rgba(255,255,255,0.03);">
+                  Local · Krea-2 Turbo (Q3_K_M) · LoRA krea2_charactersheet @ 0.8 · seed 2024 · 10 steps · euler/simple · 1024×832
+                </div>
+                <button id="btn-copy-recipe" class="ai-btn-secondary" style="width:100%; margin-top: 6px;" data-i18n="ai.copy_recipe">Copy recipe JSON</button>
+              </div>
+            </details>
+
+            <!-- Generate button -->
+            <button id="btn-generate-character" class="ai-btn" style="width:100%; margin-top: 10px;" data-i18n-title="ai.generate_character_title">
+              <span aria-hidden="true">✨</span> <span data-i18n="ai.generate_character">Generate Character</span>
+            </button>
+
+            <!-- Janette: refine HER drawing on the canvas — backend not landed yet -->
+            <button id="btn-refine-drawing" class="ai-btn-secondary" style="width:100%; margin-top: 6px;"
+                    data-i18n-title="ai.coming_soon" disabled aria-disabled="true">
+              <span aria-hidden="true">🖌️</span> <span data-i18n="ai.refine_drawing">Refine my drawing</span>
+            </button>
+
+            <p class="hint" id="char-engine-hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="ai.character.hint">Runs locally on Krea-2 · 64×64 · 16 colors · free. Drew your own draft? The refine button (coming soon) polishes it without redrawing it.</span>
+            </p>
+          </div>
+
+          <!-- AI Sub: Creature (interpret → guide → runnable chain → import) -->
+          <div class="ai-subpanel" id="aisub-creature" style="display:none;">
+            <label class="field-label" data-i18n="creature.request">Creature request</label>
+            <textarea id="creature-request-input" rows="2" placeholder="un blob acide"></textarea>
+            <button id="btn-creature-interpret" class="ai-btn-secondary" style="width:100%;" data-i18n-title="creature.interpret_title">
+              <span aria-hidden="true">🧠</span> <span data-i18n="creature.interpret">Interpret</span>
+            </button>
+
+            <label class="field-label" style="margin-top: 8px;" data-i18n="creature.kind">Type</label>
+            <select id="creature-kind-select" class="dropdown">
+              <option value="monstre" data-i18n="creature.kind.monstre">Monster</option>
+              <option value="personnage" data-i18n="creature.kind.personnage">Character</option>
+              <option value="objet" data-i18n="creature.kind.objet">Object</option>
+            </select>
+
+            <label class="field-label" data-i18n="creature.body">Body</label>
+            <select id="creature-species-select" class="dropdown"></select>
+            <div id="creature-species-status" class="creature-species-status">—</div>
+
+            <label class="field-label" data-i18n="creature.element">Element</label>
+            <select id="creature-element-select" class="dropdown"></select>
+
+            <div id="creature-guide-box" style="display:none; margin-top: 8px;">
+              <label class="field-label" data-i18n="creature.guide">Guide (body shadow)</label>
+              <img id="creature-guide-img" alt="Body guide" data-i18n-alt="creature.guide_alt" class="creature-guide-img" />
+              <div id="creature-guide-status" class="creature-guide-status">—</div>
+            </div>
+
+            <!-- Sticky footer of the Creature panel: the launch step stays
+                 visible without scrolling, with its time estimate and the
+                 reason when it is greyed out. -->
+            <div class="creature-validate-bar">
+              <button id="btn-creature-validate" class="ai-btn" style="width:100%;" disabled
+                      data-i18n-title="creature.validate_title">
+                <span aria-hidden="true">✔</span> <span data-i18n="creature.validate">Validate</span>
+              </button>
+              <div class="creature-validate-meta">
+                <span id="creature-validate-estimate" class="creature-validate-estimate" data-i18n="creature.estimate">~30-40 min</span>
+                <span id="creature-validate-reason" class="creature-validate-reason" data-i18n="creature.no_chain">Right now only the blob family has a chain; the others are on their way.</span>
+              </div>
+            </div>
+
+            <div id="creature-progress-box" style="display:none; margin-top: 8px;">
+              <div class="creature-progress-track">
+                <div id="creature-progress-fill" class="creature-progress-fill"></div>
+              </div>
+              <div id="creature-progress-stage" class="creature-progress-stage" data-i18n="creature.preparing">Preparing...</div>
+              <button id="btn-creature-cancel" class="ai-btn-secondary" style="width:100%;" data-i18n="creature.cancel">Cancel</button>
+            </div>
+
+            <button id="btn-creature-import" class="ai-btn-secondary" style="width:100%; margin-top: 6px;"
+                    data-i18n-title="creature.import_title">
+              <span aria-hidden="true">📂</span> <span data-i18n="creature.import_sequence">Import a sprite sequence...</span>
+            </button>
+
+            <p class="hint" id="creature-hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="creature.hint">Interpretation and guide run on CPU. The "blob" chain uses Krea2 locally (~30-40 min).</span>
+            </p>
+          </div>
+
+          <!-- AI Sub: Portrait / Scene -->
+          <div class="ai-subpanel" id="aisub-scene" style="display:none;">
+            <label class="field-label" data-i18n="ai.template">Template</label>
+            <select id="scene-template-select" class="dropdown">
+              <option value="custom" data-i18n="ai.template.custom" data-i18n-emoji="✏️">Custom</option>
+              <option value="portrait" data-i18n="scene.template.portrait" data-i18n-emoji="🧑">Character Portrait</option>
+              <option value="landscape" data-i18n="scene.template.landscape" data-i18n-emoji="🏔️">Landscape</option>
+              <option value="dungeon" data-i18n="scene.template.dungeon" data-i18n-emoji="🏰">Dungeon Interior</option>
+              <option value="forest" data-i18n="scene.template.forest" data-i18n-emoji="🌲">Forest Scene</option>
+              <option value="town" data-i18n="scene.template.town" data-i18n-emoji="🏘️">Town/Village</option>
+              <option value="item" data-i18n="scene.template.item" data-i18n-emoji="📦">Item Icon</option>
+              <option value="icon" data-i18n="scene.template.icon" data-i18n-emoji="💎">Icon/Emblem</option>
+            </select>
+            <label class="field-label" data-i18n="scene.type">Type</label>
+            <select id="scene-type-select" class="dropdown">
+              <option value="scene" data-i18n="scene.type.scene">Scene (16bitscene trigger)</option>
+              <option value="item" data-i18n="scene.type.item">Item (pixelsprite trigger)</option>
+            </select>
+            <label class="field-label" data-i18n="ai.prompt">Prompt</label>
+            <textarea id="scene-prompt-input" rows="3" placeholder="fantasy landscape, mountains and river">fantasy landscape, mountains and river, sunset</textarea>
+            <label class="field-label" data-i18n="ai.negative_prompt">Negative Prompt</label>
+            <textarea id="scene-negative-input" rows="1" placeholder="blurry, text, watermark" style="font-size: 11px;"></textarea>
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.quality">Quality</label>
+                <select id="scene-quality-select" class="dropdown">
+                  <option value="fast" data-i18n="ai.quality.fast" data-i18n-emoji="⚡">Fast</option>
+                  <option value="balanced" selected data-i18n="ai.quality.balanced" data-i18n-emoji="⚖️">Balanced</option>
+                  <option value="high" data-i18n="ai.quality.high" data-i18n-emoji="✨">High</option>
+                  <option value="ultra" data-i18n="ai.quality.ultra" data-i18n-emoji="💎">Ultra</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="scene.size">Size</label>
+                <select id="scene-size-select" class="dropdown">
+                  <option value="64">64×64</option>
+                  <option value="128" selected>128×128</option>
+                  <option value="256">256×256</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.seed">Seed</label>
+                <input type="number" id="scene-seed-input" value="-1" min="-1" />
+              </div>
+            </div>
+            <label class="field-label" data-i18n="ai.loras">LoRAs</label>
+            <div class="lora-list" id="scene-lora-list">
+              <p class="lora-empty" data-i18n="ai.loras_empty">No LoRAs loaded.</p>
+            </div>
+
+            <!-- Advanced quality settings -->
+            <details class="quality-advanced" style="margin-top: 8px;">
+              <summary class="field-label" style="cursor: pointer; user-select: none;">
+                <span aria-hidden="true">⚙️</span> <span data-i18n="ai.advanced">Advanced Quality Settings</span>
+              </summary>
+              <div class="field-row">
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.steps">Steps</label>
+                  <input type="number" id="scene-steps-input" value="30" min="1" max="200" />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.guidance">Guidance</label>
+                  <input type="number" id="scene-guidance-input" value="7.5" min="1" max="20" step="0.1" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" data-i18n="ai.colors">Colors</label>
+                <input type="number" id="scene-colors-input" value="32" min="1" max="256" />
+              </div>
+            </details>
+            <p class="hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="scene.hint">Uses the "16bitscene" trigger. 128×128, 32 colors.</span>
+            </p>
+
+            <!-- Generate button -->
+            <button id="btn-generate-scene" class="ai-btn" style="width:100%; margin-top: 10px;" data-i18n-title="scene.generate_title">
+              <span aria-hidden="true">✨</span> <span data-i18n="scene.generate">Generate Scene</span>
+            </button>
+          </div>
+
+          <!-- AI Sub: Inpaint -->
+          <div class="ai-subpanel" id="aisub-inpaint" style="display:none;">
+            <p class="hint" style="font-size: 11px; opacity: 0.8; margin: 4px 0 8px 0;">
+              <span data-i18n="inpaint.step1">1. Select the Inpaint brush (M) and paint a mask, or make a selection.</span><br>
+              <span data-i18n="inpaint.step2">2. Adjust the prompt and the strength below.</span><br>
+              <span data-i18n="inpaint.step3">3. Click Inpaint below.</span>
+            </p>
+            <label class="field-label" data-i18n="ai.template">Template</label>
+            <select id="inpaint-template-select" class="dropdown">
+              <option value="custom" data-i18n="ai.template.custom" data-i18n-emoji="✏️">Custom</option>
+              <option value="recolor" data-i18n="inpaint.template.recolor" data-i18n-emoji="🎨">Recolor Area</option>
+              <option value="add_detail" data-i18n="inpaint.template.add_detail" data-i18n-emoji="✨">Add Detail</option>
+              <option value="add_item" data-i18n="inpaint.template.add_item" data-i18n-emoji="📦">Add Item/Weapon</option>
+              <option value="fix_face" data-i18n="inpaint.template.fix_face" data-i18n-emoji="😊">Fix Face/Head</option>
+              <option value="change_bg" data-i18n="inpaint.template.change_bg" data-i18n-emoji="🏔️">Change Background</option>
+            </select>
+            <label class="field-label" data-i18n="ai.prompt">Prompt</label>
+            <textarea id="inpaint-prompt-input" rows="2" placeholder="pixel art detail to fill in">pixel art detail</textarea>
+            <div class="field-row">
+              <div class="field" style="flex:2;">
+                <label class="field-label"><span data-i18n="inpaint.strength">Strength:</span> <span id="inpaint-strength-val">0.75</span></label>
+                <input type="range" id="inpaint-strength" min="0" max="1" step="0.05" value="0.75" style="width:100%;" />
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.steps">Steps</label>
+                <input type="number" id="inpaint-steps-input" value="30" min="1" max="100" />
+              </div>
+            </div>
+            <p class="hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="inpaint.hint">Uses the dedicated SD 1.5 Inpainting model + PixelArtRedmond LoRA.</span>
+            </p>
+
+            <!-- Inpaint button -->
+            <button id="btn-inpaint-go" class="ai-btn inpaint-btn" style="width:100%; margin-top: 10px;" data-i18n-title="inpaint.go_title">
+              <span aria-hidden="true">🪄</span> <span data-i18n="inpaint.go">Inpaint</span>
+            </button>
+          </div>
+
+          <!-- AI Sub: Tile Workshop -->
+          <div class="ai-subpanel" id="aisub-tile" style="display:none;">
+            <label class="field-label" data-i18n="ai.template">Template</label>
+            <select id="tile-template-select" class="dropdown">
+              <option value="custom" data-i18n="ai.template.custom" data-i18n-emoji="✏️">Custom</option>
+              <option value="grass" data-i18n="tile.template.grass" data-i18n-emoji="🌿">Grass</option>
+              <option value="water" data-i18n="tile.template.water" data-i18n-emoji="💧">Water</option>
+              <option value="stone" data-i18n="tile.template.stone" data-i18n-emoji="🪨">Stone Floor</option>
+              <option value="sand" data-i18n="tile.template.sand" data-i18n-emoji="🏖️">Sand</option>
+              <option value="lava" data-i18n="tile.template.lava" data-i18n-emoji="🌋">Lava</option>
+              <option value="forest" data-i18n="tile.template.forest" data-i18n-emoji="🍂">Forest Floor</option>
+              <option value="snow" data-i18n="tile.template.snow" data-i18n-emoji="❄️">Snow</option>
+              <option value="brick" data-i18n="tile.template.brick" data-i18n-emoji="🧱">Brick Wall</option>
+              <option value="wood" data-i18n="tile.template.wood" data-i18n-emoji="🪵">Wood Plank</option>
+            </select>
+            <label class="field-label" data-i18n="ai.prompt">Prompt</label>
+            <textarea id="tile-prompt-input" rows="2" placeholder="grass terrain tile, top-down view">grass terrain tile, top-down view</textarea>
+            <label class="field-label" data-i18n="ai.negative_prompt">Negative Prompt</label>
+            <textarea id="tile-negative-input" rows="1" placeholder="blurry, text, watermark" style="font-size: 11px;"></textarea>
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="tile.size">Tile Size</label>
+                <select id="tile-size-select" class="dropdown">
+                  <option value="16" selected>16×16</option>
+                  <option value="32">32×32</option>
+                  <option value="64">64×64</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.quality">Quality</label>
+                <select id="tile-quality-select" class="dropdown">
+                  <option value="fast" data-i18n="ai.quality.fast" data-i18n-emoji="⚡">Fast</option>
+                  <option value="balanced" selected data-i18n="ai.quality.balanced" data-i18n-emoji="⚖️">Balanced</option>
+                  <option value="high" data-i18n="ai.quality.high" data-i18n-emoji="✨">High</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.seed">Seed</label>
+                <input type="number" id="tile-seed-input" value="-1" min="-1" />
+              </div>
+            </div>
+
+            <!-- Advanced quality settings -->
+            <details class="quality-advanced" style="margin-top: 8px;">
+              <summary class="field-label" style="cursor: pointer; user-select: none;">
+                <span aria-hidden="true">⚙️</span> <span data-i18n="ai.advanced">Advanced Quality Settings</span>
+              </summary>
+              <div class="field-row">
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.steps">Steps</label>
+                  <input type="number" id="tile-steps-input" value="30" min="1" max="200" />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label class="field-label" data-i18n="ai.guidance">Guidance</label>
+                  <input type="number" id="tile-guidance-input" value="7.5" min="1" max="20" step="0.1" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" data-i18n="ai.colors">Colors</label>
+                <input type="number" id="tile-colors-input" value="16" min="1" max="256" />
+              </div>
+            </details>
+
+            <p class="hint" style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="tile.hint">Circular padding + seamless post-processing. Tiles perfectly.</span>
+            </p>
+
+            <!-- Generate button -->
+            <button id="btn-generate-tile" class="ai-btn" style="width:100%; margin-top: 10px;" data-i18n-title="tile.generate_title">
+              <span aria-hidden="true">✨</span> <span data-i18n="tile.generate">Generate Tile</span>
+            </button>
+          </div>
+
+          <!-- AI Sub: Animation Studio -->
+          <div class="ai-subpanel" id="aisub-animation" style="display:none;">
+            <p class="hint" style="font-size: 11px; opacity: 0.8; margin: 4px 0 8px 0;">
+              <span data-i18n="anim.hint">Animates the current canvas: generates a walk sheet on the Krea engine, cuts and curates the best frames (wide/tight leg rhythm), checks the loop, then loads the frames into the timeline. Your character's palette is locked.</span>
+            </p>
+
+            <!-- QA badges (hidden until a pack lands) -->
+            <div id="anim-qa-badges" class="qa-badges" style="display:none; margin: 4px 0 8px 0;"></div>
+
+            <!-- Provenance: what is being animated -->
+            <span id="anim-source-chip" class="qa-badge pass" style="display:none; margin: 4px 0 8px 0;"></span>
+
+            <!-- Exit ramp: shown after a pack lands (Lena/Janette handoff) -->
+            <div id="anim-next-steps" style="display:none; margin: 6px 0 10px 0; padding: 8px; border: 1px solid rgba(74,222,128,0.35); border-radius: 8px; background: rgba(74,222,128,0.07);">
+              <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px;"><span aria-hidden="true">✅</span> <span data-i18n="anim.char_walks">Your character walks</span></div>
+              <div style="display: flex; gap: 6px;">
+                <button id="btn-anim-export-sheet" class="ai-btn-secondary" style="flex:1; font-size: 11px;"><span aria-hidden="true">🎞️</span> <span data-i18n="anim.spritesheet">Spritesheet</span></button>
+                <button id="btn-anim-export-gif" class="ai-btn-secondary" style="flex:1; font-size: 11px;"><span aria-hidden="true">🎞</span> <span data-i18n="anim.gif">GIF</span></button>
+              </div>
+              <div style="font-size: 10px; opacity: 0.65; margin-top: 5px;" data-i18n="anim.export_hint">PNG frames, JSON metadata — drops straight into Godot / Unity / GameMaker.</div>
+            </div>
+
+            <label class="field-label" data-i18n="anim.base_prompt">Base Prompt</label>
+            <textarea id="anim-prompt-input" rows="2" placeholder="knight with sword and shield, fire emblem style">knight with sword and shield, fire emblem style</textarea>
+
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="anim.type">Animation Type</label>
+                <select id="char-anim-type" class="dropdown">
+                  <option value="walk" data-i18n="anim.type.walk" data-i18n-emoji="🚶">Walk Cycle</option>
+                  <option value="attack" data-i18n="anim.type.attack" data-i18n-emoji="⚔️">Attack Swing</option>
+                  <option value="idle" data-i18n="anim.type.idle" data-i18n-emoji="😌">Idle Breathing</option>
+                  <option value="jump" data-i18n="anim.type.jump" data-i18n-emoji="🦘">Jump</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.quality">Quality</label>
+                <select id="anim-quality-select" class="dropdown">
+                  <option value="fast" data-i18n="ai.quality.fast" data-i18n-emoji="⚡">Fast</option>
+                  <option value="balanced" selected data-i18n="ai.quality.balanced" data-i18n-emoji="⚖️">Balanced</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="ai.seed">Seed</label>
+                <input type="number" id="anim-seed-input" value="42" min="-1" />
+              </div>
+            </div>
+
+            <label class="field-label" data-i18n="ai.loras">LoRAs</label>
+            <div class="lora-list" id="anim-lora-list">
+              <p class="lora-empty" data-i18n="ai.loras_empty">No LoRAs loaded.</p>
+            </div>
+
+            <!-- Animate button -->
+            <button id="btn-generate-anim" class="ai-btn" style="width:100%; margin-top: 10px;" data-i18n-title="anim.generate_title">
+              <span aria-hidden="true">🎬</span> <span data-i18n="anim.generate">Animate my character</span>
+            </button>
+
+            <p class="hint" id="anim-engine-hint" style="font-size: 10px; opacity: 0.6; margin-top: 6px;">
+              <span aria-hidden="true">ⓘ</span>
+              <span data-i18n="anim.hint_engine">Runs locally on Krea-2 · ~10 min on a GTX 1660 · free</span>
+            </p>
+          </div>
+
+          <!-- Hidden: legacy generate fields (kept for backward compat) -->
+          <div style="display:none;">
+            <select id="model-select"><option value="">Default</option></select>
+            <textarea id="prompt-input">pixel art knight character</textarea>
+            <textarea id="negative-prompt-input"></textarea>
+            <select id="quality-select"><option value="balanced" selected></option></select>
+            <input type="number" id="guidance-input" value="7.5" />
+            <input type="number" id="steps-input" value="30" />
+            <input type="number" id="colors-input" value="16" />
+            <input type="number" id="seed-input" value="-1" />
+            <input type="number" id="batch-input" value="1" />
+            <input type="checkbox" id="tile-checkbox" />
+            <div id="lora-list"></div>
+          </div>
+
+          <!-- AI Sub: Tools (BG removal, Upscale) — kept as hidden section -->
+          <div class="ai-subpanel" id="aisub-tools" style="display:none;">
+            <h4 class="panel-heading" style="font-size: 11px; margin: 4px 0;" data-i18n="tools.background">Background</h4>
+            <div class="tool-inline-row">
+              <button id="btn-remove-bg" class="ai-btn-secondary" data-i18n-title="tools.remove_bg"></button>
+              <button id="btn-set-bg-color" class="ai-btn-secondary" data-i18n-title="tools.set_bg_color"></button>
+              <input type="color" id="bg-color-input" value="#00ff00" data-i18n-title="tools.bg_color" />
+            </div>
+            <div class="field-row" style="margin-top: 8px;">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="tools.scope">Scope</label>
+                <select id="ai-scope-select" class="ai-scope">
+                  <option value="active" data-i18n="tools.scope.active">Active Layer/Frame</option>
+                  <option value="all-frames" data-i18n="tools.scope.all_frames">All Frames (Active Layer)</option>
+                  <option value="all-layers" data-i18n="tools.scope.visible">Visible Composite</option>
+                </select>
+              </div>
+            </div>
+
+            <h4 class="panel-heading" style="font-size: 11px; margin: 12px 0 4px 0;" data-i18n="tools.upscale">Upscale</h4>
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="tools.scale">Scale</label>
+                <select id="upscale-scale-select">
+                  <option value="2">2×</option>
+                  <option value="3">3×</option>
+                  <option value="4">4×</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="field-label" data-i18n="tools.ai_refine">AI Refine</label>
+                <input type="checkbox" id="upscale-ai-refine" />
+              </div>
+            </div>
+            <button id="btn-upscale" class="ai-btn-secondary" data-i18n-title="tools.upscale_image"></button>
+          </div>
+
+          </div><!-- end ai-subpanels-scroll -->
+
+          <!-- Status / Progress / Log — always visible at bottom -->
+          <div class="ai-tab-footer">
+          <h3 class="panel-heading" style="margin-top: 12px;" data-i18n="status.heading">Status</h3>
+          <div class="ai-status" id="ai-status">
+            <span class="status-dot idle"></span>
+            <span class="status-text" data-i18n="status.idle">Idle</span>
+          </div>
+          <div class="progress-container" id="progress-container" style="display: none;">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <span class="progress-label" id="progress-label">0 / 0 steps</span>
+          </div>
+          <div class="gpu-info" id="gpu-info" style="display: none;"></div>
+          <div class="ai-log-header">
+            <span class="ai-log-label" data-i18n="status.log">Log</span>
+            <button id="btn-copy-log" class="ai-log-copy-btn" data-i18n-title="status.copy_title" data-i18n="status.copy">Copy</button>
+          </div>
+          <div class="ai-log" id="ai-log">
+            <p class="log-entry" data-i18n="status.ready_log">Pixeliate ready. Draw or click Generate to start AI.</p>
+          </div>
+          </div><!-- end ai-tab-footer -->
+        </div>
+
+        <!-- Tab: Chat (embedded) -->
+        <div class="panel-content" id="tab-chat" style="display:none;">
+          <div class="chat-embedded">
+            <!-- Provider Configuration Panel -->
+            <div class="provider-config" id="provider-config">
+              <div class="provider-header">
+                <span class="provider-title" data-i18n="chat.connection">LLM Connection</span>
+                <span id="llm-status-dot" class="chat-status-dot offline"></span>
+                <span id="llm-status-text" class="provider-status-text" data-i18n="chat.not_connected">Not connected</span>
+              </div>
+
+              <!-- Provider selector cards -->
+              <div class="provider-cards" id="provider-cards">
+                <div class="provider-card" data-provider="ollama">
+                  <div class="provider-card-icon">🦙</div>
+                  <div class="provider-card-name">Ollama</div>
+                </div>
+                <div class="provider-card" data-provider="llama.cpp">
+                  <div class="provider-card-icon">⚡</div>
+                  <div class="provider-card-name">llama.cpp</div>
+                </div>
+                <div class="provider-card" data-provider="lmstudio">
+                  <div class="provider-card-icon">🖥️</div>
+                  <div class="provider-card-name">LM Studio</div>
+                </div>
+                <div class="provider-card" data-provider="openai">
+                  <div class="provider-card-icon">☁️</div>
+                  <div class="provider-card-name">OpenAI</div>
+                </div>
+                <div class="provider-card" data-provider="anthropic">
+                  <div class="provider-card-icon">🧠</div>
+                  <div class="provider-card-name">Claude</div>
+                </div>
+                <div class="provider-card" data-provider="custom">
+                  <div class="provider-card-icon">🔌</div>
+                  <div class="provider-card-name" data-i18n="chat.provider.custom">Custom</div>
+                </div>
+              </div>
+
+              <!-- Connection settings (changes based on provider) -->
+              <div class="provider-settings" id="provider-settings">
+                <div class="provider-setting-row">
+                  <label class="provider-label" data-i18n="chat.endpoint">Endpoint</label>
+                  <input type="text" id="llm-api-url" class="provider-input" placeholder="http://localhost:11434" />
+                </div>
+                <div class="provider-setting-row" id="api-key-row">
+                  <label class="provider-label" data-i18n="chat.api_key">API Key</label>
+                  <input type="password" id="llm-api-key" class="provider-input" placeholder="sk-..." />
+                </div>
+                <div class="provider-setting-row">
+                  <label class="provider-label" data-i18n="chat.model">Model</label>
+                  <div class="model-select-row">
+                    <select id="llm-model" class="provider-select" data-i18n-title="chat.model"></select>
+                    <button id="llm-refresh-models" class="provider-btn" data-i18n-title="chat.refresh_models">↻</button>
+                  </div>
+                </div>
+                <div class="provider-actions">
+                  <button id="btn-test-connection" class="provider-btn primary" data-i18n="chat.test">Test Connection</button>
+                  <button id="btn-save-provider" class="provider-btn" data-i18n="chat.save">Save</button>
+                  <button id="btn-auto-detect" class="provider-btn" data-i18n-title="chat.auto_detect_title"><span aria-hidden="true">🔍</span> <span data-i18n="chat.auto_detect">Auto-Detect</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat log -->
+            <div class="chat-log" id="chat-log">
+              <div class="chat-entry chat-system" data-i18n="chat.greeting">AI Assistant ready. Configure a provider above, then ask me to draw or edit pixel art!</div>
+            </div>
+            <div class="chat-input-row">
+              <textarea id="chat-input" rows="2" data-i18n-placeholder="chat.placeholder" placeholder="Ask me anything..." class="chat-textarea"></textarea>
+              <button id="chat-send" class="chat-send-btn" data-i18n="chat.send">Send</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Timeline -->
+    <div class="timeline-panel" id="timeline-panel">
+      <div class="timeline-tags" id="timeline-tags"></div>
+      <div class="timeline-frames" id="timeline-frames"></div>
+      <div class="timeline-controls">
+        <button id="btn-frame-add" class="frame-btn" data-i18n-title="tooltip.frame_add">+</button>
+        <button id="btn-frame-dup" class="frame-btn" data-i18n-title="tooltip.frame_dup">⧉</button>
+        <button id="btn-frame-del" class="frame-btn" data-i18n-title="tooltip.frame_del">🗑</button>
+        <button id="btn-frame-left" class="frame-btn" data-i18n-title="tooltip.frame_left">←</button>
+        <button id="btn-frame-right" class="frame-btn" data-i18n-title="tooltip.frame_right">→</button>
+        <span class="timeline-sep"></span>
+        <button id="btn-play" class="frame-btn" data-i18n-title="tooltip.play">▶</button>
+        <label class="fps-label"><span data-i18n="timeline.fps">FPS:</span> <input type="number" id="fps-input" value="8" min="1" max="60" /></label>
+        <button id="btn-onion" class="frame-btn" data-i18n-title="tooltip.onion">🧅</button>
+        <label class="fps-label"><span data-i18n="timeline.frame_ms">Frame ms:</span> <input type="number" id="frame-duration-input" value="0" min="0" max="10000" data-i18n-title="tooltip.frame_duration" /></label>
+        <span class="timeline-sep"></span>
+        <button id="btn-tag-add" class="frame-btn" data-i18n-title="tooltip.tag_add">🏷</button>
+        <span class="tag-list-inline" id="tag-list-inline"></span>
+      </div>
+    </div>
+
+    <!-- Bottom status bar -->
+    <footer class="status-bar">
+      <span id="status-pos">X: 0, Y: 0</span>
+      <span id="status-size">64×64</span>
+      <span id="status-zoom">Zoom: 10x</span>
+      <span id="status-tool">Tool: Pencil</span>
+      <span id="status-layer">Layer: Layer 1</span>
+      <span id="status-frame">Frame: 1/1</span>
+      <span id="status-tag"></span>
+      <span id="status-jobs" class="status-jobs" role="button" tabindex="0">
+        <span class="status-jobs-icon" aria-hidden="true">⏳</span>
+        <span id="status-jobs-text" data-i18n="proto.jobs.idle">File : vide</span>
+      </span>
+    </footer>
+
+    <!-- Job queue popover -->
+    <div class="jobs-popover" id="jobs-popover" style="display:none;">
+      <div class="jobs-popover-head">
+        <span data-i18n="proto.jobs.title">File de travaux</span>
+        <button type="button" id="jobs-close" class="propag-close">✕</button>
+      </div>
+      <div class="jobs-list" id="jobs-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Canvas Resize Dialog ─────────────────────────────── -->
+  <div class="overlay" id="resize-dialog" style="display: none;">
+    <div class="resize-card">
+      <h2><span aria-hidden="true">📐</span> <span data-i18n="dialog.resize.title">Canvas Size</span></h2>
+      <div class="resize-presets">
+        <button class="preset-btn" data-w="16" data-h="16">16×16</button>
+        <button class="preset-btn" data-w="32" data-h="32">32×32</button>
+        <button class="preset-btn" data-w="64" data-h="64">64×64</button>
+        <button class="preset-btn" data-w="128" data-h="128">128×128</button>
+        <button class="preset-btn" data-w="256" data-h="256">256×256</button>
+      </div>
+      <div class="resize-custom">
+        <label><span data-i18n="dialog.resize.width">Width:</span> <input type="number" id="resize-w" value="64" min="1" max="256" /></label>
+        <label><span data-i18n="dialog.resize.height">Height:</span> <input type="number" id="resize-h" value="64" min="1" max="256" /></label>
+      </div>
+      <div class="resize-buttons">
+        <button id="resize-cancel" class="wizard-btn secondary" data-i18n="dialog.cancel">Cancel</button>
+        <button id="resize-apply" class="wizard-btn primary" data-i18n="dialog.apply">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Spritesheet Export Dialog ────────────────────────── -->
+  <div class="overlay" id="sheet-dialog" style="display: none;">
+    <div class="resize-card" style="width: 480px;">
+      <h2><span aria-hidden="true">🎞️</span> <span data-i18n="dialog.sheet.title">Export Spritesheet</span></h2>
+      <p class="universal-export-label" data-i18n="proto.export.universal">Planche universelle : PNG + JSON standard (Aseprite / TexturePacker)</p>
+      <p class="universal-export-hint" data-i18n="proto.export.universal_hint">Le JSON est toujours écrit, pour toutes les dispositions : il dit où se trouve chaque frame et à quelle vitesse elle joue.</p>
+      <div class="sheet-layout-options">
+        <label><input type="radio" name="sheet-layout" value="horizontal" /> <span data-i18n="dialog.sheet.horizontal">Horizontal strip</span></label>
+        <label><input type="radio" name="sheet-layout" value="per-tag" checked /> <span data-i18n="dialog.sheet.per_tag">Per-tag rows</span></label>
+        <label><input type="radio" name="sheet-layout" value="grid" /> <span data-i18n="dialog.sheet.grid">Grid</span></label>
+      </div>
+      <div class="sheet-options">
+        <label><span data-i18n="dialog.sheet.scale">Scale:</span> <select id="sheet-scale">
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select></label>
+        <label><input type="checkbox" id="sheet-json" checked disabled /> <span data-i18n="dialog.sheet.json_always">JSON standard toujours écrit</span></label>
+      </div>
+      <div class="sheet-preview" id="sheet-preview"></div>
+      <div class="resize-buttons">
+        <button id="sheet-cancel" class="wizard-btn secondary" data-i18n="dialog.cancel">Cancel</button>
+        <button id="sheet-export" class="wizard-btn primary" data-i18n="dialog.sheet.export">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Machine analysis (first launch) ──────────────────── -->
+  <div class="overlay" id="machine-modal" style="display: none;">
+    <div class="resize-card" style="width: 720px;">
+      <h2><span aria-hidden="true">🖥️</span> <span data-i18n="proto.machine.title">Analyse de ta machine</span></h2>
+      <p class="dialog-desc" data-i18n="proto.machine.intro">Quelques secondes pour savoir ce que ta machine peut générer. Rien n'est envoyé en ligne.</p>
+      <div class="machine-hw" id="machine-hw"></div>
+      <div class="machine-measured" id="machine-measured"></div>
+      <div class="machine-tiers" id="machine-tiers"></div>
+      <p class="hint machine-foot" data-i18n="proto.machine.foot">Le palier n'est qu'un point de départ : dans Préférences › Mes créations, chaque création montre ses étapes et le moteur qui dessine.</p>
+      <p class="hint machine-report-link"><button type="button" class="link-btn" id="machine-report" data-i18n="proto.report.machine_link">Partager un rapport d'installation</button></p>
+      <div class="resize-buttons">
+        <button id="machine-later" class="wizard-btn secondary" data-i18n="proto.machine.later">Plus tard</button>
+        <button id="machine-go" class="wizard-btn primary" data-i18n="proto.machine.go">Installer et commencer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Preferences ───────────────────────────────────────── -->
+  <div class="overlay" id="prefs-modal" style="display: none;">
+    <div class="resize-card" style="width: 720px;">
+      <h2><span aria-hidden="true">⚙️</span> <span data-i18n="proto.prefs.title">Préférences</span></h2>
+      <div class="prefs-tabs" id="prefs-tabs"></div>
+      <div class="prefs-body" id="prefs-body"></div>
+      <div class="resize-buttons">
+        <button id="prefs-close" class="wizard-btn primary" data-i18n="dialog.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Import a ComfyUI workflow (a painting engine) ─────── -->
+  <div class="overlay" id="engine-import-modal" style="display: none;">
+    <div class="resize-card engine-import-card">
+      <h2><span aria-hidden="true">🧩</span> <span data-i18n="proto.engines.import_title">Import a ComfyUI workflow</span></h2>
+      <div class="engine-import-body" id="engine-import-body"></div>
+      <div class="resize-buttons">
+        <button id="engine-import-close" class="wizard-btn primary" data-i18n="dialog.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Share an install report (W27): nothing is sent; the user reads it and posts it on GitHub ── -->
+  <div class="overlay" id="report-modal" style="display: none;">
+    <div class="resize-card report-card" id="report-card" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <h2 id="report-title"><span aria-hidden="true">📋</span> <span data-i18n="proto.report.title">Share an install report</span></h2>
+      <p class="dialog-desc" data-i18n="proto.report.intro">Nothing is sent by Pixeliate.</p>
+      <div class="report-form">
+        <label class="field-label" for="report-outcome" data-i18n="proto.report.outcome">How did it go?</label>
+        <select id="report-outcome" class="dropdown"></select>
+        <label class="field-label" for="report-note" data-i18n="proto.report.note">Anything to add (optional)</label>
+        <input type="text" id="report-note" class="comfy-input" maxlength="500" autocomplete="off"
+          data-i18n-placeholder="proto.report.note_hint">
+        <label class="field-label" for="report-text" data-i18n="proto.report.text">Report (read only)</label>
+        <textarea id="report-text" class="report-text" readonly spellcheck="false" wrap="off"></textarea>
+      </div>
+      <p class="hint report-status" id="report-status" role="status"></p>
+      <div class="resize-buttons">
+        <button id="report-close" class="wizard-btn secondary" data-i18n="dialog.close">Close</button>
+        <button id="report-copy" class="wizard-btn secondary" data-i18n="proto.report.copy">Copy</button>
+        <button id="report-open" class="wizard-btn primary" data-i18n="proto.report.open">Open on GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Guided tour tooltip ───────────────────────────────── -->
+  <div class="tour-tip" id="tour-tip" style="display:none;">
+    <div class="tour-count" id="tour-count"></div>
+    <div class="tour-text" id="tour-text"></div>
+    <div class="tour-actions">
+      <button type="button" id="tour-end" class="ai-btn-secondary" data-i18n="proto.tour.end">Terminer</button>
+      <button type="button" id="tour-next" class="ai-btn" data-i18n="proto.tour.next">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- ── Tag Edit Dialog ──────────────────────────────────── -->
+  <div class="overlay" id="tag-dialog" style="display: none;">
+    <div class="resize-card" style="width: 360px;">
+      <h2><span aria-hidden="true">🏷</span> <span data-i18n="dialog.tag.title">Tag</span></h2>
+      <div class="tag-form">
+        <label><span data-i18n="dialog.tag.name">Name:</span> <input type="text" id="tag-name" value="Walk" /></label>
+        <label><span data-i18n="dialog.tag.color">Color:</span> <input type="color" id="tag-color" value="#4ade80" /></label>
+        <label><span data-i18n="dialog.tag.start">Start frame:</span> <input type="number" id="tag-start" value="0" min="0" /></label>
+        <label><span data-i18n="dialog.tag.end">End frame:</span> <input type="number" id="tag-end" value="0" min="0" /></label>
+        <label><span data-i18n="dialog.tag.fps">FPS:</span> <input type="number" id="tag-fps" value="8" min="1" max="60" /></label>
+      </div>
+      <div class="resize-buttons">
+        <button id="tag-delete" class="wizard-btn secondary" style="margin-right: auto;" data-i18n="dialog.tag.delete">Delete</button>
+        <button id="tag-cancel" class="wizard-btn secondary" data-i18n="dialog.cancel">Cancel</button>
+        <button id="tag-save" class="wizard-btn primary" data-i18n="dialog.tag.save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Import Sprite Sequence Dialog ────────────────────── -->
+  <div class="overlay" id="import-seq-dialog" style="display: none;">
+    <div class="resize-card" style="width: 520px;">
+      <h2><span aria-hidden="true">📂</span> <span data-i18n="dialog.import.title">Import a sprite sequence</span></h2>
+      <div class="import-seq-form">
+        <div class="field">
+          <label class="field-label" for="import-seq-output" data-i18n="dialog.import.outputs">Available outputs</label>
+          <select id="import-seq-output" class="dropdown">
+            <option value="" data-i18n="dialog.import.none">— none —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="import-seq-path" data-i18n="dialog.import.folder">Folder path</label>
+          <input type="text" id="import-seq-path" placeholder="C:\...\sprites" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="import-seq-clip" data-i18n="dialog.import.clip">Clip</label>
+          <select id="import-seq-clip" class="dropdown">
+            <option value="" data-i18n="dialog.import.auto">— auto —</option>
+          </select>
+        </div>
+        <p class="hint import-seq-warning" data-i18n="dialog.import.warning">The import replaces the current project and clears the history.</p>
+      </div>
+      <div id="import-seq-status" class="creature-guide-status">—</div>
+      <div class="resize-buttons">
+        <button id="import-seq-cancel" class="wizard-btn secondary" data-i18n="dialog.cancel">Cancel</button>
+        <button id="import-seq-load" class="wizard-btn primary" disabled data-i18n="dialog.import.load">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── First-run Setup Wizard ────────────────────────────── -->
+  <div class="overlay" id="setup-wizard" style="display: none;">
+    <div class="wizard-card">
+      <h1 class="wizard-title"><span aria-hidden="true">🚀</span> <span data-i18n="wizard.welcome">Welcome to Pixeliate!</span></h1>
+      <p class="wizard-subtitle" data-i18n="wizard.subtitle">Let's set up AI generation for your system.</p>
+      <div class="wizard-gpu-info" id="wizard-gpu-info">
+        <p data-i18n="wizard.detecting">Detecting your GPU...</p>
+      </div>
+      <div id="wizard-options" style="display: none;">
+        <p class="wizard-question" data-i18n="wizard.question">Choose how to run AI generation:</p>
+        <div class="wizard-choice" id="choice-gpu" style="display: none;">
+          <div class="wizard-choice-header">
+            <span class="wizard-choice-icon">⚡</span>
+            <span class="wizard-choice-title" data-i18n="wizard.gpu">GPU Acceleration</span>
+          </div>
+          <p class="wizard-choice-desc" id="choice-gpu-desc" data-i18n="wizard.gpu_desc">Fast generation (recommended)</p>
+          <span class="wizard-choice-size" id="choice-gpu-size" data-i18n="wizard.gpu_size">~2.5 GB download</span>
+          <p class="wizard-choice-detail" id="choice-gpu-detail" data-i18n="wizard.gpu_detail">Downloads the NVIDIA CUDA libraries (PyTorch + CUDA 12.4). This is a one-time ~2.5 GB download that enables GPU-accelerated generation — 10× faster than CPU.</p>
+        </div>
+        <div class="wizard-choice" id="choice-cpu">
+          <div class="wizard-choice-header">
+            <span class="wizard-choice-icon">🐌</span>
+            <span class="wizard-choice-title" data-i18n="wizard.cpu">CPU Only</span>
+          </div>
+          <p class="wizard-choice-desc" data-i18n="wizard.cpu_desc">Slower but no download needed</p>
+          <span class="wizard-choice-size" data-i18n="wizard.cpu_size">Already available</span>
+          <p class="wizard-choice-detail" data-i18n="wizard.cpu_detail">Runs on your CPU. No extra download required, but generation will be much slower (~60s per image vs ~5s with GPU).</p>
+        </div>
+        <div class="wizard-storage" id="wizard-storage" style="display: none;">
+          <p class="wizard-question" style="margin-top: 16px;" data-i18n="wizard.storage">Storage location:</p>
+          <div class="wizard-path-row">
+            <label class="wizard-path-label" data-i18n="wizard.models">Models:</label>
+            <input type="text" id="wizard-models-path" class="wizard-path-input" readonly />
+          </div>
+          <div class="wizard-path-row">
+            <label class="wizard-path-label" data-i18n="wizard.loras">LoRAs:</label>
+            <input type="text" id="wizard-loras-path" class="wizard-path-input" readonly />
+          </div>
+          <p class="wizard-path-hint" data-i18n="wizard.storage_hint">Files are stored in your user data directory.</p>
+        </div>
+      </div>
+      <div id="wizard-progress" style="display: none;">
+        <p id="wizard-progress-msg" data-i18n="wizard.installing">Installing...</p>
+        <div class="wizard-progress-bar">
+          <div class="wizard-progress-fill" id="wizard-progress-fill"></div>
+        </div>
+        <p id="wizard-progress-detail"></p>
+      </div>
+      <div class="wizard-buttons" id="wizard-buttons" style="display: none;">
+        <button id="wizard-skip" class="wizard-btn secondary" data-i18n="wizard.use_cpu">Use CPU Only</button>
+        <button id="wizard-install" class="wizard-btn primary" style="display: none;" data-i18n="wizard.install_gpu">Install GPU Support</button>
+      </div>
+      <div id="wizard-done" style="display: none;">
+        <p class="wizard-success"><span aria-hidden="true">✅</span> <span data-i18n="wizard.setup_complete">Setup complete!</span></p>
+        <div id="wizard-models-download" style="margin: 12px 0;">
+          <p style="font-size: 13px; margin: 8px 0;" data-i18n="wizard.download_models_q">Download the default models? (recommended)</p>
+          <p style="font-size: 11px; opacity: 0.7; margin: 4px 0 8px 0;" data-i18n="wizard.download_models_desc">
+            All-In-One Pixel Model (~4GB) + SD 1.5 Inpainting (~4GB) + PixelArtRedmond LoRA (~26MB)
+          </p>
+          <button id="wizard-download-models" class="wizard-btn primary" style="margin-bottom: 8px;" data-i18n="wizard.download_models">Download Default Models</button>
+          <button id="wizard-skip-models" class="wizard-btn secondary" style="font-size: 11px;" data-i18n="wizard.skip_models">Skip — I'll download later</button>
+        </div>
+        <div id="wizard-model-progress" style="display: none;">
+          <p id="wizard-model-msg" style="font-size: 12px;" data-i18n="wizard.downloading">Downloading...</p>
+          <div class="wizard-progress-bar">
+            <div class="wizard-progress-fill" id="wizard-model-fill"></div>
+          </div>
+          <p id="wizard-model-detail" style="font-size: 11px; opacity: 0.7;"></p>
+        </div>
+        <button id="wizard-launch" class="wizard-btn primary" style="display: none; margin-top: 12px;" data-i18n="wizard.launch">Launch Pixeliate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Model Manager Modal ───────────────────────────────── -->
+  <div class="overlay" id="model-manager" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 data-i18n="mm.title">Model Manager</h2>
+        <div id="global-download-bar" class="global-download-bar" style="display:none;">
+          <span id="global-download-text">Idle</span>
+          <div class="global-download-track"><div id="global-download-fill" class="global-download-fill"></div></div>
+        </div>
+        <button id="modal-close" class="modal-close-btn">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="models" data-i18n="mm.models">Models</button>
+        <button class="tab-btn" data-tab="loras" data-i18n="mm.loras">LoRAs</button>
+        <button class="tab-btn" data-tab="discover" data-i18n="mm.discover">Discover</button>
+        <button class="tab-btn" data-tab="add" data-i18n="mm.download">Download</button>
+      </div>
+      <div class="tab-content" id="tab-discover">
+        <div class="discover-filters">
+          <input type="text" id="discover-search" class="download-input" data-i18n-placeholder="mm.search_placeholder" placeholder="Search pixel art models & LoRAs..." />
+          <select id="discover-type" class="dropdown" style="width: auto;">
+            <option value="all" data-i18n="mm.all_types">All Types</option>
+            <option value="model" data-i18n="mm.models">Models</option>
+            <option value="lora" data-i18n="mm.loras">LoRAs</option>
+          </select>
+          <select id="discover-source" class="dropdown" style="width: auto;">
+            <option value="all" data-i18n="mm.all_sources">All Sources</option>
+            <option value="curated" data-i18n="mm.curated_only">Curated Only</option>
+            <option value="huggingface" data-i18n="mm.huggingface">HuggingFace</option>
+          </select>
+          <button id="btn-discover-search" class="modal-btn primary" data-i18n="mm.search">Search</button>
+        </div>
+        <div class="discover-info" id="discover-info" data-i18n="mm.discover_info">Search to browse pixel art models and LoRAs.</div>
+        <div class="discover-grid" id="discover-grid"></div>
+      </div>
+      <div class="tab-content active" id="tab-models">
+        <div class="tab-toolbar">
+          <span class="tab-info" id="models-disk-info"></span>
+          <button id="btn-refresh-models" class="modal-btn"><span aria-hidden="true">↻</span> <span data-i18n="mm.refresh">Refresh</span></button>
+        </div>
+        <div class="model-list" id="model-list"></div>
+      </div>
+      <div class="tab-content" id="tab-loras">
+        <div class="tab-toolbar">
+          <span class="tab-info" id="loras-disk-info"></span>
+          <button id="btn-refresh-loras" class="modal-btn"><span aria-hidden="true">↻</span> <span data-i18n="mm.refresh">Refresh</span></button>
+        </div>
+        <div class="model-list" id="lora-list-mgr"></div>
+      </div>
+      <div class="tab-content" id="tab-add">
+        <h3 data-i18n="mm.download_model">Download a Model</h3>
+        <p class="download-hint" data-i18n="mm.from_hf">From HuggingFace (repo ID)</p>
+        <div class="download-form">
+          <input type="text" id="model-repo-input" data-i18n-placeholder="mm.repo_placeholder" placeholder="e.g. sfker/All-In-One-Pixel-Model" class="download-input" />
+          <button id="btn-download-model" class="modal-btn primary" data-i18n="mm.download_model_btn">Download Model</button>
+        </div>
+        <h3 style="margin-top: 20px;" data-i18n="mm.download_lora">Download a LoRA</h3>
+        <p class="download-hint" data-i18n="mm.direct_url">Direct URL from HuggingFace</p>
+        <div class="download-form">
+          <input type="text" id="lora-url-input" data-i18n-placeholder="mm.url_placeholder" placeholder="https://huggingface.co/.../model.safetensors" class="download-input" />
+          <input type="text" id="lora-name-input" data-i18n-placeholder="mm.name_placeholder" placeholder="my-lora.safetensors (optional)" class="download-input" style="flex: 0.5;" />
+          <button id="btn-download-lora" class="modal-btn primary" data-i18n="mm.download_lora_btn">Download LoRA</button>
+        </div>
+        <div id="download-progress-area" style="display: none; margin-top: 16px;">
+          <p id="download-msg"></p>
+          <div class="wizard-progress-bar">
+            <div class="wizard-progress-fill" id="download-progress-fill"></div>
+          </div>
+        </div>
+        <hr class="modal-divider" />
+        <h3><span aria-hidden="true">📁</span> <span data-i18n="mm.storage_paths">Storage Paths</span></h3>
+        <div class="path-settings">
+          <div class="wizard-path-row">
+            <label class="wizard-path-label" data-i18n="mm.models_dir">Models dir:</label>
+            <input type="text" id="mm-models-path" class="wizard-path-input" placeholder="C:\Users\...\Pixeliate\models" />
+          </div>
+          <div class="wizard-path-row">
+            <label class="wizard-path-label" data-i18n="mm.loras_dir">LoRAs dir:</label>
+            <input type="text" id="mm-loras-path" class="wizard-path-input" placeholder="C:\Users\...\Pixeliate\loras" />
+          </div>
+          <button id="btn-save-paths" class="modal-btn primary" data-i18n="mm.save_paths">Save Paths</button>
+          <p class="wizard-path-hint" id="path-save-hint" data-i18n="mm.restart_hint">Changes require a restart to take effect.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shift/Move Dialog -->
+    <div class="dialog-overlay" id="shift-dialog-overlay" style="display:none;">
+      <div class="dialog" id="shift-dialog">
+        <h2><span aria-hidden="true">↗</span> <span data-i18n="dialog.shift.title">Shift Canvas Content</span></h2>
+        <p class="dialog-desc" data-i18n="dialog.shift.desc">Move all pixels on the active layer. Edges wrap around.</p>
+        <div class="shift-controls">
+          <div class="shift-row">
+            <label data-i18n="dialog.shift.dx">DX (pixels right):</label>
+            <input type="number" id="shift-dx" value="0" min="-256" max="256" />
+          </div>
+          <div class="shift-row">
+            <label data-i18n="dialog.shift.dy">DY (pixels down):</label>
+            <input type="number" id="shift-dy" value="0" min="-256" max="256" />
+          </div>
+          <div class="shift-row">
+            <label><input type="checkbox" id="shift-wrap" checked /> <span data-i18n="dialog.shift.wrap">Wrap edges</span></label>
+          </div>
+          <div class="shift-row">
+            <label><input type="checkbox" id="shift-all-frames" /> <span data-i18n="dialog.shift.all_frames">Apply to all frames</span></label>
+          </div>
+        </div>
+        <div class="dialog-buttons">
+          <button class="modal-btn" id="btn-shift-cancel" data-i18n="dialog.cancel">Cancel</button>
+          <button class="modal-btn primary" id="btn-shift-go" data-i18n="dialog.apply">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Keyboard Shortcuts Overlay (? key) ──────────────── -->
+  <div class="overlay" id="shortcuts-overlay" style="display: none;">
+    <div class="shortcuts-card" onclick="event.stopPropagation()">
+      <h2 data-i18n="dialog.shortcuts.title">Keyboard Shortcuts</h2>
+      <div class="shortcuts-grid" id="shortcuts-grid"></div>
+      <div class="resize-buttons">
+        <button id="shortcuts-close" class="wizard-btn primary" data-i18n="dialog.shortcuts.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- llm-bridge MUST load before main.js: main.js calls setupCommandBus()
+       at top level, and ES modules execute in insertion order. -->
+  <script type="module" src="/src/llm-bridge.js"></script>
+  <script type="module" src="/src/main.js"></script>
+
+  <!-- Hidden button stubs for menu-triggered actions (kept for event listener compat) -->
+  <div style="display:none;">
+    <button id="btn-resize"></button>
+    <button id="btn-import"></button>
+    <button id="btn-export-sheet"></button>
+    <button id="btn-export-gif"></button>
+    <button id="btn-save-project"></button>
+    <button id="btn-open-project"></button>
+    <button id="btn-chat-close"></button>
+  </div>
+  <!-- ✨ Créer tab, Qualité tab, job queue, propagation, first launch, preferences -->
+  <script type="module" src="/src/creer-ui.js"></script>
+</body>
+</html>

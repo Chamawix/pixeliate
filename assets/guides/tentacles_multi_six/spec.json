@@ -1,0 +1,203 @@
+{
+ "name": "tentacles_multi_six",
+ "description": "Tentacles body plan, variant six: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "tentacles_multi",
+ "shape_id": 10,
+ "shape_label": "Tentacles",
+ "locomotion": "multiped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "tent0_b",
+  "tent1_b",
+  "tent2_b"
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.314,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.14,
+      0.14,
+      0.14
+     ],
+     "off": [
+      0.0,
+      -0.28,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tent0",
+   "parent": "body",
+   "offset": [
+    -0.22,
+    0.15,
+    0.18
+   ],
+   "dir": [
+    -0.11,
+    1.0,
+    0.8
+   ],
+   "len": 0.45,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "tent0_b",
+   "parent": "tent0",
+   "dir": [
+    -0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.35,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "tent1",
+   "parent": "body",
+   "offset": [
+    0.0,
+    0.15,
+    0.18
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.8
+   ],
+   "len": 0.45,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "tent1_b",
+   "parent": "tent1",
+   "dir": [
+    0.0,
+    1.0,
+    0.3
+   ],
+   "len": 0.35,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "tent2",
+   "parent": "body",
+   "offset": [
+    0.22,
+    0.15,
+    0.18
+   ],
+   "dir": [
+    0.11,
+    1.0,
+    0.8
+   ],
+   "len": 0.45,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "tent2_b",
+   "parent": "tent2",
+   "dir": [
+    0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.35,
+   "region": "limb",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

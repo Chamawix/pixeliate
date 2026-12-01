@@ -1,0 +1,33 @@
+name: Propose a workflow for the gallery
+description: You made a workflow and want to share it (a pull request is even better)
+labels: ["gallery", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The easiest path is a pull request: see `community-workflows/README.md`.
+        Use this form if you want help, or want to discuss it first.
+  - type: dropdown
+    id: archetype
+    attributes:
+      label: Archetype
+      options: [image, views, animation, creature, retouch]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it do, and what makes it worth sharing?
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: Models, custom nodes, memory
+      description: With licences and links. Online services must say who is billed.
+    validations:
+      required: true
+  - type: input
+    id: tested
+    attributes:
+      label: Tested on (card, minutes per run)

@@ -1,0 +1,208 @@
+{
+ "name": "humanoid_plain_normal",
+ "description": "Humanoid body plan, variant normal: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "humanoid_plain",
+ "shape_id": 12,
+ "shape_label": "Humanoid",
+ "locomotion": "biped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "foot"
+ ],
+ "bones": [
+  {
+   "name": "pelvis",
+   "at": [
+    0.0,
+    0.58,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.168,
+      0.07,
+      0.119
+     ]
+    }
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.34,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.178,
+     "r1": 0.198,
+     "kz": 0.8
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.16,
+      0.16,
+      0.152
+     ],
+     "off": [
+      0.0,
+      -0.18,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm",
+   "parent": "torso",
+   "offset": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "dir": [
+    0.1,
+    1.0,
+    0.25
+   ],
+   "len": 0.32,
+   "region": "arm",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.065,
+     "r1": 0.05
+    }
+   ]
+  },
+  {
+   "name": "hand",
+   "parent": "arm",
+   "dir": [
+    0.1,
+    1.0,
+    0.2
+   ],
+   "len": 0.0,
+   "region": "hand",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.07,
+      0.08,
+      0.06
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thigh",
+   "parent": "pelvis",
+   "offset": [
+    0.0,
+    0.0,
+    0.11
+   ],
+   "dir": [
+    0.02,
+    1.0,
+    0.0
+   ],
+   "len": 0.21,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.1,
+     "r1": 0.085
+    }
+   ]
+  },
+  {
+   "name": "shin",
+   "parent": "thigh",
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.21,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.085,
+     "r1": 0.07
+    }
+   ]
+  },
+  {
+   "name": "foot",
+   "parent": "shin",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "foot",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.12,
+      0.045,
+      0.075
+     ],
+     "off": [
+      0.05,
+      0.02,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "jitter_attempt": 2,
+ "origin_px128": [
+  64,
+  117
+ ]
+}

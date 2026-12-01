@@ -1,0 +1,200 @@
+{
+ "name": "spread_multi_limbs_tail_long",
+ "description": "Spread, many limbs body plan, variant tail_long: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "spread_multi_limbs",
+ "shape_id": null,
+ "shape_label": "Spread, many limbs",
+ "locomotion": "multiped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "leg0_b",
+  "leg1_b",
+  "leg2_b"
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.6,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.42,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leg0",
+   "parent": "body",
+   "offset": [
+    -0.3,
+    0.12,
+    0.15
+   ],
+   "dir": [
+    -0.15,
+    1.0,
+    0.5
+   ],
+   "len": 0.3,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg0_b",
+   "parent": "leg0",
+   "dir": [
+    -0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.25,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "offset": [
+    0.0,
+    0.12,
+    0.15
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.5
+   ],
+   "len": 0.3,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg1_b",
+   "parent": "leg1",
+   "dir": [
+    0.0,
+    1.0,
+    0.3
+   ],
+   "len": 0.25,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "offset": [
+    0.3,
+    0.12,
+    0.15
+   ],
+   "dir": [
+    0.15,
+    1.0,
+    0.5
+   ],
+   "len": 0.3,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg2_b",
+   "parent": "leg2",
+   "dir": [
+    0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.25,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "offset": [
+    -0.42,
+    -0.05,
+    0.0
+   ],
+   "dir": [
+    -1.0,
+    -0.4,
+    0.0
+   ],
+   "len": 0.5,
+   "region": "tail",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.02
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

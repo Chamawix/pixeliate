@@ -1,0 +1,203 @@
+{
+ "name": "quadruped_stocky_small",
+ "description": "Quadruped body plan, variant small: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "quadruped_stocky",
+ "shape_id": 8,
+ "shape_label": "Quadruped",
+ "locomotion": "quadruped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "ffoot",
+  "hfoot"
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.53,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.26,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "offset": [
+    0.221,
+    -0.04,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    -0.25,
+    0.0
+   ],
+   "len": 0.1,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.168,
+      0.16,
+      0.152
+     ],
+     "off": [
+      0.08,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleg",
+   "parent": "body",
+   "offset": [
+    0.143,
+    0.12,
+    0.14
+   ],
+   "dir": [
+    0.05,
+    1.0,
+    0.0
+   ],
+   "len": 0.3,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.07,
+     "r1": 0.049
+    }
+   ]
+  },
+  {
+   "name": "ffoot",
+   "parent": "fleg",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "foot",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.1,
+      0.045,
+      0.07
+     ],
+     "off": [
+      0.05,
+      0.02,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hleg",
+   "parent": "body",
+   "offset": [
+    -0.143,
+    0.12,
+    0.14
+   ],
+   "dir": [
+    0.05,
+    1.0,
+    0.0
+   ],
+   "len": 0.3,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.07,
+     "r1": 0.049
+    }
+   ]
+  },
+  {
+   "name": "hfoot",
+   "parent": "hleg",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "foot",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.1,
+      0.045,
+      0.07
+     ],
+     "off": [
+      0.05,
+      0.02,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "offset": [
+    -0.26,
+    -0.04,
+    0.0
+   ],
+   "dir": [
+    -1.0,
+    -0.4,
+    0.0
+   ],
+   "len": 0.3,
+   "region": "tail",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.02
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

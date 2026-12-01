@@ -1,0 +1,21 @@
+name: Idea or feature request
+description: Something Pixeliate should do
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: Describe the goal, not the solution. Who needs it and why?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Does it fit the editor-first idea?
+      description: Generated results always end as ordinary pixels in layers and frames.
+      options: ["Yes, it ends in the sprite", "It is about the editor itself", "Not sure"]

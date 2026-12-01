@@ -1,0 +1,143 @@
+{
+ "pixeliate": {
+  "standard": 1,
+  "slot": "image",
+  "name": {
+   "en": "TEMPLATE - draw an image",
+   "fr": "MODÈLE - dessiner une image",
+   "es": "PLANTILLA - dibujar una imagen"
+  },
+  "notes": {
+   "en": "Start here. Swap the checkpoint, add LoRAs or replace the sampler, but keep the px: titles. px:guide is optional: delete LoadImage + VAEEncode and use an EmptyLatentImage titled px:size for pure text-to-image.",
+   "fr": "Pars d'ici. Change le checkpoint, ajoute des LoRA ou remplace le sampler, mais garde les titres px:. px:guide est facultatif : supprime LoadImage + VAEEncode et mets un EmptyLatentImage titré px:size pour du texte vers image pur.",
+   "es": "Empieza aquí. Cambia el checkpoint, añade LoRAs o sustituye el sampler, pero conserva los títulos px:. px:guide es opcional: borra LoadImage + VAEEncode y usa un EmptyLatentImage titulado px:size para texto a imagen puro."
+  },
+  "author": "Pixeliate (template)",
+  "models": [
+   {
+    "file": "PixelartSpritesheet_V.1.ckpt",
+    "folder": "checkpoints",
+    "licence": "à vérifier"
+   }
+  ],
+  "custom_nodes": [],
+  "vram_gb": 3,
+  "minutes": {
+   "gtx1660_6gb": 1
+  },
+  "cloud": null
+ },
+ "workflow": {
+  "1": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "PixelartSpritesheet_V.1.ckpt"
+   }
+  },
+  "2": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "a pixel art game character, front view facing the viewer, plain white background",
+    "clip": [
+     "1",
+     1
+    ]
+   },
+   "_meta": {
+    "title": "px:prompt"
+   }
+  },
+  "3": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "blurry, photo, realistic, 3d render, smooth gradients, watermark, signature, text, caption, jpeg artifacts, deformed, extra limbs, extra fingers",
+    "clip": [
+     "1",
+     1
+    ]
+   },
+   "_meta": {
+    "title": "px:negative"
+   }
+  },
+  "4": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "guide.png",
+    "upload": "image"
+   },
+   "_meta": {
+    "title": "px:guide"
+   }
+  },
+  "5": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "4",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "6": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "positive": [
+     "2",
+     0
+    ],
+    "negative": [
+     "3",
+     0
+    ],
+    "latent_image": [
+     "5",
+     0
+    ],
+    "seed": 2024,
+    "steps": 20,
+    "cfg": 7.0,
+    "sampler_name": "euler",
+    "scheduler": "normal",
+    "denoise": 0.9
+   },
+   "_meta": {
+    "title": "px:seed"
+   }
+  },
+  "7": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "6",
+     0
+    ],
+    "vae": [
+     "1",
+     2
+    ]
+   }
+  },
+  "8": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "7",
+     0
+    ],
+    "filename_prefix": "pixeliate_sd15"
+   },
+   "_meta": {
+    "title": "px:output"
+   }
+  }
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "pixeliate": {
+  "standard": 2,
+  "archetype": "animation",
+  "licence": "Apache-2.0",
+  "author": "Pixeliate team",
+  "name": {
+   "en": "Wan 2.2 5B image-to-video (small card)",
+   "fr": "Wan 2.2 5B image vers vidéo (petite carte)",
+   "es": "Wan 2.2 5B imagen a vídeo (tarjeta pequeña)"
+  },
+  "notes": {
+   "en": "Animates the layer from a motion sentence with the 5B video model, 33 frames at 480 px. Made for 6 GB cards; measured on a GTX 1660 SUPER: 33 frames in 10.5 minutes, 5.9 GB of video memory at the peak. The raw video drifts after about two thirds of the clip (the background bleeds into the figure) and leaves stray pixels: Pixeliate removes the stray pixels and cuts the clip where it drifts, so expect about 27 usable frames.",
+   "fr": "Anime le calque d'après une phrase de mouvement avec le modèle vidéo 5B, 33 frames à 480 px. Pensé pour les cartes de 6 Go ; mesuré sur une GTX 1660 SUPER : 33 frames en 10,5 minutes, 5,9 Go de mémoire vidéo au pic. La vidéo brute dérive après les deux tiers du clip (le fond déborde sur la figure) et laisse des pixels isolés : Pixeliate retire les pixels isolés et coupe le clip là où il dérive, comptez environ 27 frames utilisables.",
+   "es": "Anima la capa a partir de una frase de movimiento con el modelo de vídeo 5B, 33 fotogramas a 480 px. Pensado para tarjetas de 6 GB; medido en una GTX 1660 SUPER: 33 fotogramas en 10,5 minutos, 5,9 GB de memoria de vídeo en el pico. El vídeo en bruto se desvía tras dos tercios del clip (el fondo invade la figura) y deja píxeles sueltos: Pixeliate quita los píxeles sueltos y corta el clip donde se desvía, cuente unos 27 fotogramas útiles."
+  },
+  "models": [
+   {
+    "file": "Wan2.2-TI2V-5B-Q4_K_M.gguf",
+    "folder": "unet",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF"
+   },
+   {
+    "file": "umt5-xxl-encoder-Q4_K_M.gguf",
+    "folder": "text_encoders",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf"
+   },
+   {
+    "file": "Wan2.2_VAE.safetensors",
+    "folder": "vae",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+   }
+  ],
+  "custom_nodes": [
+   {
+    "name": "ComfyUI-GGUF",
+    "url": "https://github.com/city96/ComfyUI-GGUF"
+   }
+  ],
+  "vram_gb": 6,
+  "minutes": {
+   "gtx1660_6gb": 10.5
+  },
+  "tiers": [
+   "full",
+   "high"
+  ],
+  "cloud": null
+ },
+ "workflow": {
+  "1": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "Wan2.2-TI2V-5B-Q4_K_M.gguf"
+   }
+  },
+  "2": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "shift": 8.0
+   }
+  },
+  "3": {
+   "class_type": "CLIPLoaderGGUF",
+   "inputs": {
+    "clip_name": "umt5-xxl-encoder-Q4_K_M.gguf",
+    "type": "wan"
+   }
+  },
+  "4": {
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "px:prompt"
+   },
+   "inputs": {
+    "text": "the character idles in place, subtle breathing, static camera, plain background",
+    "clip": [
+     "3",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "px:negative"
+   },
+   "inputs": {
+    "text": "blurry, camera movement, background change, text, watermark, extra limbs, deformed",
+    "clip": [
+     "3",
+     0
+    ]
+   }
+  },
+  "6": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "Wan2.2_VAE.safetensors"
+   }
+  },
+  "7": {
+   "class_type": "LoadImage",
+   "_meta": {
+    "title": "px:image"
+   },
+   "inputs": {
+    "image": "start.png"
+   }
+  },
+  "8": {
+   "class_type": "Wan22ImageToVideoLatent",
+   "_meta": {
+    "title": "px:frames"
+   },
+   "inputs": {
+    "vae": [
+     "6",
+     0
+    ],
+    "width": 480,
+    "height": 480,
+    "length": 33,
+    "batch_size": 1,
+    "start_image": [
+     "7",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "KSampler",
+   "_meta": {
+    "title": "px:seed"
+   },
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "seed": 2024,
+    "steps": 20,
+    "cfg": 5.0,
+    "sampler_name": "uni_pc",
+    "scheduler": "simple",
+    "positive": [
+     "4",
+     0
+    ],
+    "negative": [
+     "5",
+     0
+    ],
+    "latent_image": [
+     "8",
+     0
+    ],
+    "denoise": 1.0
+   }
+  },
+  "10": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "9",
+     0
+    ],
+    "vae": [
+     "6",
+     0
+    ]
+   }
+  },
+  "11": {
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "px:out"
+   },
+   "inputs": {
+    "images": [
+     "10",
+     0
+    ],
+    "filename_prefix": "pixeliate_anim"
+   }
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "name": "serpent_long_long",
+ "description": "Squiggle body plan, variant long: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "serpent_long",
+ "shape_id": 2,
+ "shape_label": "Squiggle",
+ "locomotion": "serpent",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "seg5"
+ ],
+ "bones": [
+  {
+   "name": "seg0",
+   "at": [
+    0.0,
+    0.7,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.2,
+     "r1": 0.17,
+     "kz": 0.85
+    }
+   ]
+  },
+  {
+   "name": "seg1",
+   "parent": "seg0",
+   "dir": [
+    1.0,
+    0.312,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.17,
+     "r1": 0.151,
+     "kz": 0.85
+    }
+   ]
+  },
+  {
+   "name": "seg2",
+   "parent": "seg1",
+   "dir": [
+    1.0,
+    0.283,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.151,
+     "r1": 0.133,
+     "kz": 0.85
+    }
+   ]
+  },
+  {
+   "name": "seg3",
+   "parent": "seg2",
+   "dir": [
+    1.0,
+    -0.055,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.133,
+     "r1": 0.114,
+     "kz": 0.85
+    }
+   ]
+  },
+  {
+   "name": "seg4",
+   "parent": "seg3",
+   "dir": [
+    1.0,
+    -0.333,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.114,
+     "r1": 0.095,
+     "kz": 0.85
+    }
+   ]
+  },
+  {
+   "name": "seg5",
+   "parent": "seg4",
+   "dir": [
+    1.0,
+    -0.247,
+    0.0
+   ],
+   "len": 0.249,
+   "region": "body",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.095,
+     "r1": 0.076,
+     "kz": 0.85
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

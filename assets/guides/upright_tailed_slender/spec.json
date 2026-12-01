@@ -1,0 +1,202 @@
+{
+ "name": "upright_tailed_slender",
+ "description": "Upright body plan, variant slender: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "upright_tailed",
+ "shape_id": 6,
+ "shape_label": "Upright",
+ "locomotion": "biped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "foot"
+ ],
+ "bones": [
+  {
+   "name": "pelvis",
+   "at": [
+    0.0,
+    0.54,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.111,
+      0.07,
+      0.078
+     ]
+    }
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.3,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.117,
+     "r1": 0.13,
+     "kz": 0.8
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.13,
+      0.13,
+      0.123
+     ],
+     "off": [
+      0.0,
+      -0.15,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thigh",
+   "parent": "pelvis",
+   "offset": [
+    0.0,
+    0.0,
+    0.11
+   ],
+   "dir": [
+    0.02,
+    1.0,
+    0.0
+   ],
+   "len": 0.23,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.07,
+     "r1": 0.06
+    }
+   ]
+  },
+  {
+   "name": "shin",
+   "parent": "thigh",
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.23,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.06,
+     "r1": 0.049
+    }
+   ]
+  },
+  {
+   "name": "foot",
+   "parent": "shin",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "foot",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.12,
+      0.045,
+      0.075
+     ],
+     "off": [
+      0.05,
+      0.02,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tail1",
+   "parent": "pelvis",
+   "offset": [
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "dir": [
+    -1.0,
+    0.5,
+    0.0
+   ],
+   "len": 0.3,
+   "region": "tail",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.06,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "tail2",
+   "parent": "tail1",
+   "dir": [
+    -1.0,
+    -0.4,
+    0.0
+   ],
+   "len": 0.28,
+   "region": "tail",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.04,
+     "r1": 0.02
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

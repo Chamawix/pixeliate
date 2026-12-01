@@ -1,0 +1,51 @@
+name: Install reports
+
+# Builds the "Tested machines" table from the issues labelled install-report (tools/install_reports.py).
+# Nothing is committed (main is protected): the table goes to the job summary, and into the pinned issue
+# when the repository variable INSTALL_REPORTS_ISSUE holds its number.
+
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, closed, reopened]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    # Only the report issues (and removed labels, which may leave one out). The table issue itself is skipped:
+    # editing its body fires an "edited" event, and that must not start the job again.
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.number != vars.INSTALL_REPORTS_ISSUE &&
+       (contains(github.event.issue.labels.*.name, 'install-report') || github.event.action == 'unlabeled'))
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the table
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: python tools/install_reports.py --repo "$REPO" --out "$RUNNER_TEMP/tested-machines.md"
+
+      - name: Show the table in the job summary
+        run: cat "$RUNNER_TEMP/tested-machines.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the pinned "Tested machines" issue
+        if: vars.INSTALL_REPORTS_ISSUE != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ vars.INSTALL_REPORTS_ISSUE }}
+        run: gh issue edit "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/tested-machines.md"

@@ -1,0 +1,231 @@
+{
+ "name": "armor_hexapod_low",
+ "description": "Armor body plan, variant low: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "armor_hexapod",
+ "shape_id": 14,
+ "shape_label": "Armor",
+ "locomotion": "multiped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "leg0_b",
+  "leg1_b",
+  "leg2_b"
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.329,
+      0.16,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plate",
+   "parent": "body",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "plate",
+   "prims": [
+    {
+     "t": "box",
+     "h": [
+      0.22,
+      0.04,
+      0.2
+     ],
+     "round": 0.03,
+     "align": true,
+     "off": [
+      0.0,
+      -0.144,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "offset": [
+    0.25,
+    -0.05,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.1,
+      0.1,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leg0",
+   "parent": "body",
+   "offset": [
+    -0.2,
+    0.08,
+    0.2
+   ],
+   "dir": [
+    -0.1,
+    1.0,
+    0.6
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg0_b",
+   "parent": "leg0",
+   "dir": [
+    -0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "offset": [
+    0.0,
+    0.08,
+    0.2
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.6
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg1_b",
+   "parent": "leg1",
+   "dir": [
+    0.0,
+    1.0,
+    0.3
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "offset": [
+    0.2,
+    0.08,
+    0.2
+   ],
+   "dir": [
+    0.1,
+    1.0,
+    0.6
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.04
+    }
+   ]
+  },
+  {
+   "name": "leg2_b",
+   "parent": "leg2",
+   "dir": [
+    0.1,
+    1.0,
+    0.3
+   ],
+   "len": 0.26,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.035,
+     "r1": 0.025
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

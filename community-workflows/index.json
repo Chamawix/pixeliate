@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "animation/pixeliate-wan22-14b-lightning",
+      "archetype": "animation",
+      "name": {
+        "en": "Wan 2.2 14B image-to-video (Lightning, 4 steps)",
+        "fr": "Wan 2.2 14B image vers vidéo (Lightning, 4 étapes)",
+        "es": "Wan 2.2 14B imagen a vídeo (Lightning, 4 pasos)"
+      },
+      "notes": {
+        "en": "Animates the layer from a motion prompt. Measured on a 16 GB card (Kaggle T4): 49 frames in 401 s. Too heavy for 6 GB.",
+        "fr": "Anime le calque d'après une phrase de mouvement. Mesuré sur une carte 16 Go (T4 Kaggle) : 49 frames en 401 s. Trop lourd pour 6 Go.",
+        "es": "Anima la capa a partir de una frase de movimiento. Medido en una tarjeta de 16 GB (T4 de Kaggle): 49 fotogramas en 401 s. Demasiado pesado para 6 GB."
+      },
+      "author": "Pixeliate team",
+      "licence": "Apache-2.0",
+      "vram_gb": 16,
+      "minutes": {
+        "t4_16gb": 7
+      },
+      "tiers": [
+        "high"
+      ],
+      "cloud": null,
+      "models": [
+        {
+          "file": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf",
+          "folder": "unet",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/QuantStack/Wan2.2-I2V-A14B-GGUF"
+        },
+        {
+          "file": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf",
+          "folder": "unet",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/QuantStack/Wan2.2-I2V-A14B-GGUF"
+        },
+        {
+          "file": "lightning_high.safetensors",
+          "folder": "loras",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning"
+        },
+        {
+          "file": "lightning_low.safetensors",
+          "folder": "loras",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning"
+        },
+        {
+          "file": "umt5-xxl-encoder-Q4_K_M.gguf",
+          "folder": "text_encoders",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf"
+        },
+        {
+          "file": "wan_2.1_vae.safetensors",
+          "folder": "vae",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+        }
+      ],
+      "custom_nodes": [
+        {
+          "name": "ComfyUI-GGUF",
+          "url": "https://github.com/city96/ComfyUI-GGUF"
+        }
+      ],
+      "params": [],
+      "asks": false,
+      "path": "community-workflows/animation/pixeliate-wan22-14b-lightning/workflow.pxwf.json",
+      "preview": "community-workflows/animation/pixeliate-wan22-14b-lightning/preview.gif",
+      "warnings": []
+    },
+    {
+      "id": "animation/pixeliate-wan22-5b-small-card",
+      "archetype": "animation",
+      "name": {
+        "en": "Wan 2.2 5B image-to-video (small card)",
+        "fr": "Wan 2.2 5B image vers vidéo (petite carte)",
+        "es": "Wan 2.2 5B imagen a vídeo (tarjeta pequeña)"
+      },
+      "notes": {
+        "en": "Animates the layer from a motion sentence with the 5B video model, 33 frames at 480 px. Made for 6 GB cards; measured on a GTX 1660 SUPER: 33 frames in 10.5 minutes, 5.9 GB of video memory at the peak. The raw video drifts after about two thirds of the clip (the background bleeds into the figure) and leaves stray pixels: Pixeliate removes the stray pixels and cuts the clip where it drifts, so expect about 27 usable frames.",
+        "fr": "Anime le calque d'après une phrase de mouvement avec le modèle vidéo 5B, 33 frames à 480 px. Pensé pour les cartes de 6 Go ; mesuré sur une GTX 1660 SUPER : 33 frames en 10,5 minutes, 5,9 Go de mémoire vidéo au pic. La vidéo brute dérive après les deux tiers du clip (le fond déborde sur la figure) et laisse des pixels isolés : Pixeliate retire les pixels isolés et coupe le clip là où il dérive, comptez environ 27 frames utilisables.",
+        "es": "Anima la capa a partir de una frase de movimiento con el modelo de vídeo 5B, 33 fotogramas a 480 px. Pensado para tarjetas de 6 GB; medido en una GTX 1660 SUPER: 33 fotogramas en 10,5 minutos, 5,9 GB de memoria de vídeo en el pico. El vídeo en bruto se desvía tras dos tercios del clip (el fondo invade la figura) y deja píxeles sueltos: Pixeliate quita los píxeles sueltos y corta el clip donde se desvía, cuente unos 27 fotogramas útiles."
+      },
+      "author": "Pixeliate team",
+      "licence": "Apache-2.0",
+      "vram_gb": 6,
+      "minutes": {
+        "gtx1660_6gb": 10.5
+      },
+      "tiers": [
+        "full",
+        "high"
+      ],
+      "cloud": null,
+      "models": [
+        {
+          "file": "Wan2.2-TI2V-5B-Q4_K_M.gguf",
+          "folder": "unet",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF"
+        },
+        {
+          "file": "umt5-xxl-encoder-Q4_K_M.gguf",
+          "folder": "text_encoders",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf"
+        },
+        {
+          "file": "Wan2.2_VAE.safetensors",
+          "folder": "vae",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+        }
+      ],
+      "custom_nodes": [
+        {
+          "name": "ComfyUI-GGUF",
+          "url": "https://github.com/city96/ComfyUI-GGUF"
+        }
+      ],
+      "params": [],
+      "asks": false,
+      "path": "community-workflows/animation/pixeliate-wan22-5b-small-card/workflow.pxwf.json",
+      "preview": "community-workflows/animation/pixeliate-wan22-5b-small-card/preview.gif",
+      "warnings": []
+    },
+    {
+      "id": "creature/pixeliate-blob-creature",
+      "archetype": "creature",
+      "name": {
+        "en": "Blob creature, ComfyUI",
+        "fr": "Monstre blob, ComfyUI",
+        "es": "Criatura blob, ComfyUI"
+      },
+      "notes": {
+        "en": "Blob chain as ComfyUI nodes, end to end: the rest body, Krea2 paints 7 views (a preview each), the 8 directions come out mirrored (previews). Fit (Recaler) puts the paintings on the 3D silhouette, then warp (Deformer) makes two animated clips, idle and hop: 8 directions x 16 frames, 128 px, one palette per clip. Outputs: px:out:idle:<DIR> and px:out:hop:<DIR>. Body, geometry, fit and warp run on the CPU; only Krea2 uses the GPU. The run time is measured later, on the card. Type what the monster is (e.g. a fire slime with big eyes): the clay-repainting and pixel-art style words are added for you.",
+        "fr": "Chaîne blob en nœuds ComfyUI, de bout en bout : le corps au repos, Krea2 peint 7 vues (un aperçu à chaque vue), les 8 directions sortent en miroir (aperçus). Le recalage (Recaler) pose les peintures sur la silhouette 3D, puis la déformation (Déformer) fait deux clips animés, idle et hop : 8 directions x 16 images, 128 px, une palette par clip. Sorties : px:out:idle:<DIR> et px:out:hop:<DIR>. Corps, géométrie, recalage et déformation tournent sur le CPU ; seul Krea2 utilise le GPU. La durée sera mesurée plus tard, sur la carte. Décrivez le monstre (ex. un slime de feu aux grands yeux) : les mots de style (repeindre l'argile, pixel art) sont ajoutés pour vous.",
+        "es": "Cadena blob en nodos de ComfyUI, de principio a fin: el cuerpo en reposo, Krea2 pinta 7 vistas (una vista previa por cada una), las 8 direcciones salen en espejo (vistas previas). El recalado (Recaler) pone las pinturas sobre la silueta 3D y luego la deformación (Deformer) crea dos clips animados, idle y hop: 8 direcciones x 16 imágenes, 128 px, una paleta por clip. Salidas: px:out:idle:<DIR> y px:out:hop:<DIR>. Cuerpo, geometría, recalado y deformación van en CPU; solo Krea2 usa la GPU. El tiempo de ejecución se medirá más tarde, en la tarjeta. Describa el monstruo (p. ej. un slime de fuego con ojos grandes): las palabras de estilo (repintar la arcilla, pixel art) se añaden por usted."
+      },
+      "author": "Pixeliate team",
+      "licence": "Apache-2.0",
+      "vram_gb": 5.6,
+      "minutes": {
+        "gtx1660_6gb": 79
+      },
+      "tiers": [],
+      "cloud": null,
+      "models": [
+        {
+          "file": "krea2_turbo-Q2_K.gguf",
+          "folder": "unet",
+          "licence": "Krea 2 Community License (free below 1 M USD yearly revenue, see url)",
+          "url": "https://www.krea.ai/krea-2-licensing"
+        },
+        {
+          "file": "qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"
+        },
+        {
+          "file": "qwen_image_vae.safetensors",
+          "folder": "vae",
+          "licence": "Apache-2.0 (Qwen-Image 1.x VAE; later Qwen-Image releases have other terms, check yours)",
+          "url": "https://huggingface.co/Qwen/Qwen-Image"
+        },
+        {
+          "file": "krea2_identity_edit_v1_2.safetensors",
+          "folder": "loras",
+          "licence": "Krea 2 Community License (commercial use free below 1 M USD yearly revenue; this v1.2 file only, the V2 files have stricter terms)",
+          "url": "https://huggingface.co/conradlocke/krea2-identity-edit"
+        }
+      ],
+      "custom_nodes": [
+        {
+          "name": "comfyui-pixeliate",
+          "url": "https://github.com/Chamawix/pixeliate/tree/main/comfyui-pixeliate"
+        },
+        {
+          "name": "ComfyUI-GGUF",
+          "url": "https://github.com/city96/ComfyUI-GGUF"
+        },
+        {
+          "name": "comfyui-krea2edit",
+          "url": "https://github.com/lbouaraba/comfyui-krea2edit"
+        }
+      ],
+      "params": [],
+      "asks": false,
+      "path": "community-workflows/creature/pixeliate-blob-creature/workflow.pxwf.json",
+      "preview": "community-workflows/creature/pixeliate-blob-creature/preview.gif",
+      "warnings": []
+    }
+  ]
+}

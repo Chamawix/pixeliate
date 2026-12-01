@@ -1,0 +1,49 @@
+{
+  "pixeliate": {
+    "standard": 2,
+    "archetype": "retouch",
+    "tool": "inpaint",
+    "name": {"en": "Inpaint, SD1.5 (retouch)", "fr": "Remplir une zone, SD1.5 (retouche)", "es": "Rellenar una zona, SD1.5 (retoque)"},
+    "notes": {
+      "en": "Repaints only the white area of the mask, with the same SD1.5 checkpoint as the quick draft. The picture is scaled to 512 px for the model and back to its size (nearest). Not measured on a GPU yet.",
+      "fr": "Repeint uniquement la zone blanche du masque, avec le même checkpoint SD1.5 que le brouillon rapide. L'image passe en 512 px pour le modèle, puis revient à sa taille (nearest). Pas encore mesuré sur GPU.",
+      "es": "Repinta solo la zona blanca de la máscara, con el mismo checkpoint SD1.5 que el borrador rápido. La imagen pasa a 512 px para el modelo y vuelve a su tamaño (nearest). Aún no medido en GPU."
+    },
+    "author": "Pixeliate",
+    "licence": "AGPL-3.0-or-later",
+    "models": [{"file": "PixelartSpritesheet_V.1.ckpt", "folder": "checkpoints", "licence": "à vérifier"}],
+    "custom_nodes": [],
+    "vram_gb": 4,
+    "minutes": {"gtx1660_6gb": 1},
+    "tiers": ["full", "high"],
+    "cloud": null,
+    "params": [
+      {"id": "grow", "label": {"en": "Mask grow (px)", "fr": "Élargir le masque (px)", "es": "Ampliar máscara (px)"},
+       "type": "int", "min": 0, "max": 16, "default": 4, "input": "expand"}
+    ]
+  },
+  "workflow": {
+    "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "PixelartSpritesheet_V.1.ckpt"}},
+    "2": {"class_type": "LoadImage", "inputs": {"image": "retouch_in.png", "upload": "image"},
+          "_meta": {"title": "px:image"}},
+    "3": {"class_type": "LoadImageMask", "inputs": {"image": "retouch_mask.png", "channel": "red", "upload": "image"},
+          "_meta": {"title": "px:mask"}},
+    "4": {"class_type": "ImageScale", "inputs": {"image": ["2", 0], "upscale_method": "nearest-exact",
+                                                 "width": 512, "height": 512, "crop": "disabled"}},
+    "5": {"class_type": "GrowMask", "inputs": {"mask": ["3", 0], "expand": 4, "tapered_corners": true},
+          "_meta": {"title": "px:param:grow"}},
+    "6": {"class_type": "VAEEncode", "inputs": {"pixels": ["4", 0], "vae": ["1", 2]}},
+    "7": {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["6", 0], "mask": ["5", 0]}},
+    "8": {"class_type": "CLIPTextEncode", "inputs": {"text": "pixel art, clean pixels, sharp outlines", "clip": ["1", 1]},
+          "_meta": {"title": "px:prompt"}},
+    "9": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry, photo, realistic, smooth gradients, watermark, signature, text, jpeg artifacts", "clip": ["1", 1]},
+          "_meta": {"title": "px:negative"}},
+    "10": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["8", 0], "negative": ["9", 0],
+                                                 "latent_image": ["7", 0], "seed": 2024, "steps": 20, "cfg": 7.0,
+                                                 "sampler_name": "euler", "scheduler": "normal", "denoise": 1.0},
+           "_meta": {"title": "px:seed"}},
+    "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["1", 2]}},
+    "12": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "pixeliate_retouch_inpaint"},
+           "_meta": {"title": "px:out"}}
+  }
+}

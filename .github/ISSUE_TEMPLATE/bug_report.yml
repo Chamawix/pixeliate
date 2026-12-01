@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as it should
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pixeliate version
+      description: Shown in Preferences, or the installer file name.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Editor (drawing, layers, timeline), Create tab (chat, plan, queue), Mes créations / workflows, Export, Installer / first launch, Other]
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: "Graphics card and memory, e.g. GTX 1660 SUPER 6 GB / 16 GB RAM. Preferences > My machine shows it."
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or error message
+      description: Paste it as text. Remove anything personal (paths with your name, keys).
+      render: text

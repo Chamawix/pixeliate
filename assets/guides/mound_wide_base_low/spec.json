@@ -1,0 +1,46 @@
+{
+ "name": "mound_wide_base_low",
+ "description": "Mound, wide base body plan, variant low: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "mound_wide_base",
+ "shape_id": null,
+ "shape_label": "Mound, wide base",
+ "locomotion": "blob",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "body"
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.78,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.596,
+      0.22,
+      0.5
+     ]
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

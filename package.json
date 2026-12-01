@@ -1,0 +1,37 @@
+{
+  "name": "pixeliate",
+  "version": "0.1.0",
+  "description": "Pixeliate — a pixel art editor with built-in AI generation",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "Chamawix",
+  "homepage": "https://github.com/Chamawix/pixeliate",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chamawix/pixeliate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Chamawix/pixeliate/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "build:debug": "npm run tauri -- build --debug",
+    "e2e:prepare": "node e2e/prepare.mjs",
+    "test:e2e": "npm run e2e:prepare && playwright test --config=e2e/playwright.config.ts",
+    "test:e2e:ui": "playwright test --config=e2e/playwright.config.ts --ui",
+    "test:e2e:debug": "playwright test --config=e2e/playwright.config.ts --debug",
+    "test:e2e:ci": "npm run build:debug && npm run test:e2e"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@tauri-apps/cli": "^2",
+    "chromedriver": "^150.0.1",
+    "vite": "^6"
+  }
+}

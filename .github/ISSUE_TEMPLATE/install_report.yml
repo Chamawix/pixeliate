@@ -1,0 +1,36 @@
+name: Install report
+description: Share what your machine and Pixeliate did. You read the report first and post it yourself.
+labels: ["install-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The report below was built by Pixeliate on your machine. It holds your Pixeliate version, your system, processor,
+        memory, graphics card, which Python and ComfyUI setup runs the jobs, and the last errors of your session, with
+        every path and your user name removed. Nothing else. Read it before you submit.
+
+        **This issue is public.** You can edit or close it at any time, and maintainers delete it on request.
+        See docs/INSTALL_REPORTS.md for what is kept and how the table is built.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How did it go?
+      options:
+        - It works
+        - It partly works
+        - It does not work
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Built by Pixeliate. Leave it as it is; write anything else in the notes below.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: What worked, what did not, anything else. Public.

@@ -1,0 +1,1085 @@
+{
+ "_doc": "Catalogue des monstres (corps generiques) pour l'interpreteur de demandes.  2026-11-25.\n\nSource : les 40 archetypes de mannequin/assemble/sampler.py (7 classes de corps) + les corps ecrits a la main\n(rat_base, caterpillar_base, blob_base) + les especes courantes des jeux de monstres qui manquaient.\nStatut par espece :\n  archetype   : couvert par un archetype de l'assembleur ou un spec ecrit a la main (forme pas encore validee par le proprietaire)\n  alias       : meme corps qu'un archetype (tigre -> chat) ; seules la taille ou des details changent\n  approche    : couvert par une classe existante + extras libres (piquants, bois...) : a juger a l'oeil\n  a_creer     : forme hors schema (pinces, tentacules, 8 pattes articulees...) : nouveau corps a ecrire\nEcrit catalogue.json (lu par l'interpreteur) et CATALOGUE.md (lecture humaine).",
+ "species": {
+  "humain": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "human",
+   "aliases": [
+    "humain",
+    "homme",
+    "femme",
+    "personne",
+    "human",
+    "vampire",
+    "zombie",
+    "zombi",
+    "momie",
+    "goule",
+    "cyborg"
+   ]
+  },
+  "gobelin": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "goblin",
+   "aliases": [
+    "gobelin",
+    "goblin",
+    "lutin",
+    "farfadet",
+    "diablotin",
+    "imp"
+   ]
+  },
+  "ogre": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "ogre",
+   "aliases": [
+    "ogre",
+    "troll",
+    "geant",
+    "giant"
+   ]
+  },
+  "singe": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "monkey",
+   "aliases": [
+    "singe",
+    "monkey",
+    "macaque",
+    "chimpanze",
+    "gorille",
+    "ouistiti",
+    "ape"
+   ]
+  },
+  "pingouin": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "penguin",
+   "aliases": [
+    "pingouin",
+    "manchot",
+    "penguin"
+   ]
+  },
+  "kobold": {
+   "class": "biped",
+   "status": "archetype",
+   "base": "kobold",
+   "aliases": [
+    "kobold",
+    "homme-lezard",
+    "lizardman"
+   ]
+  },
+  "golem": {
+   "class": "biped",
+   "status": "approche",
+   "base": "ogre",
+   "aliases": [
+    "golem",
+    "colosse",
+    "statue vivante"
+   ]
+  },
+  "squelette": {
+   "class": "biped",
+   "status": "approche",
+   "base": "human",
+   "aliases": [
+    "squelette",
+    "skeleton",
+    "mort-vivant"
+   ]
+  },
+  "orc": {
+   "class": "biped",
+   "status": "alias",
+   "base": "ogre",
+   "aliases": [
+    "orc",
+    "orque guerrier"
+   ]
+  },
+  "yeti": {
+   "class": "biped",
+   "status": "approche",
+   "base": "ogre",
+   "aliases": [
+    "yeti",
+    "bigfoot",
+    "abominable"
+   ]
+  },
+  "minotaure": {
+   "class": "biped",
+   "status": "approche",
+   "base": "ogre",
+   "aliases": [
+    "minotaure",
+    "minotaur",
+    "homme-taureau"
+   ]
+  },
+  "poussin": {
+   "class": "biped",
+   "status": "approche",
+   "base": "penguin",
+   "aliases": [
+    "poussin",
+    "poule",
+    "poulet",
+    "coq",
+    "canard",
+    "caneton",
+    "chick",
+    "duck"
+   ]
+  },
+  "mandragore": {
+   "class": "biped",
+   "status": "approche",
+   "base": "goblin",
+   "aliases": [
+    "mandragore",
+    "mandrake",
+    "racine vivante"
+   ]
+  },
+  "fee": {
+   "class": "biped",
+   "status": "approche",
+   "base": "human",
+   "aliases": [
+    "fee",
+    "fairy",
+    "pixie",
+    "sylphe"
+   ]
+  },
+  "arbre vivant": {
+   "class": "biped",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "arbre vivant",
+    "ent",
+    "souche",
+    "treant",
+    "arbuste vivant"
+   ]
+  },
+  "rat": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "rat",
+   "aliases": [
+    "rat",
+    "souris",
+    "mouse",
+    "hamster",
+    "gerbille",
+    "mulot",
+    "rongeur",
+    "cochon d'inde"
+   ]
+  },
+  "chat": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "cat",
+   "aliases": [
+    "chat",
+    "chaton",
+    "cat",
+    "kitten",
+    "felin",
+    "lynx"
+   ]
+  },
+  "chien": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "dog",
+   "aliases": [
+    "chien",
+    "chiot",
+    "dog",
+    "puppy",
+    "toutou"
+   ]
+  },
+  "loup": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "wolf",
+   "aliases": [
+    "loup",
+    "wolf",
+    "louveteau",
+    "chacal",
+    "hyene"
+   ]
+  },
+  "renard": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "fox",
+   "aliases": [
+    "renard",
+    "fox",
+    "fennec",
+    "kitsune"
+   ]
+  },
+  "ours": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "bear",
+   "aliases": [
+    "ours",
+    "bear",
+    "ourson",
+    "panda",
+    "grizzli"
+   ]
+  },
+  "cerf": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "deer",
+   "aliases": [
+    "cerf",
+    "biche",
+    "faon",
+    "deer",
+    "renne",
+    "elan",
+    "caribou"
+   ]
+  },
+  "cheval": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "horse",
+   "aliases": [
+    "cheval",
+    "poney",
+    "horse",
+    "pony",
+    "jument",
+    "zebre",
+    "ane"
+   ]
+  },
+  "cochon": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "pig",
+   "aliases": [
+    "cochon",
+    "porc",
+    "pig",
+    "porcelet",
+    "sanglier",
+    "phacochere"
+   ]
+  },
+  "lezard": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "lizard",
+   "aliases": [
+    "lezard",
+    "lizard",
+    "salamandre",
+    "gecko",
+    "axolotl",
+    "iguane",
+    "cameleon",
+    "triton"
+   ]
+  },
+  "crocodile": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "crocodile",
+   "aliases": [
+    "crocodile",
+    "alligator",
+    "caiman"
+   ]
+  },
+  "tortue": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "turtle",
+   "aliases": [
+    "tortue",
+    "turtle",
+    "tortoise"
+   ]
+  },
+  "dragon": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "dragon",
+   "aliases": [
+    "dragon",
+    "dragonnet",
+    "drake",
+    "wyverne",
+    "wyvern"
+   ]
+  },
+  "elephant": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "elephant",
+   "aliases": [
+    "elephant",
+    "mammouth",
+    "mammoth"
+   ]
+  },
+  "licorne": {
+   "class": "quadruped",
+   "status": "archetype",
+   "base": "unicorn",
+   "aliases": [
+    "licorne",
+    "unicorn",
+    "pegase",
+    "pegasus"
+   ]
+  },
+  "tigre": {
+   "class": "quadruped",
+   "status": "alias",
+   "base": "cat",
+   "aliases": [
+    "tigre",
+    "lion",
+    "lionceau",
+    "panthere",
+    "leopard",
+    "guepard",
+    "tiger"
+   ]
+  },
+  "herisson": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "rat",
+   "aliases": [
+    "herisson",
+    "hedgehog",
+    "porc-epic",
+    "tatou"
+   ]
+  },
+  "ecureuil": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "fox",
+   "aliases": [
+    "ecureuil",
+    "squirrel",
+    "tamia",
+    "chipmunk"
+   ]
+  },
+  "mouton": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "pig",
+   "aliases": [
+    "mouton",
+    "agneau",
+    "brebis",
+    "belier",
+    "sheep",
+    "lamb",
+    "alpaga",
+    "lama"
+   ]
+  },
+  "vache": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "pig",
+   "aliases": [
+    "vache",
+    "taureau",
+    "veau",
+    "boeuf",
+    "bison",
+    "buffle",
+    "cow",
+    "bull"
+   ]
+  },
+  "chevre": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "deer",
+   "aliases": [
+    "chevre",
+    "bouc",
+    "chevreau",
+    "goat",
+    "bouquetin"
+   ]
+  },
+  "furet": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "rat",
+   "aliases": [
+    "furet",
+    "belette",
+    "hermine",
+    "loutre",
+    "ferret",
+    "otter",
+    "vison"
+   ]
+  },
+  "taupe": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "rat",
+   "aliases": [
+    "taupe",
+    "mole",
+    "blaireau",
+    "raton laveur",
+    "raccoon",
+    "tanuki"
+   ]
+  },
+  "hippopotame": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "pig",
+   "aliases": [
+    "hippopotame",
+    "hippo",
+    "rhinoceros",
+    "rhino",
+    "tapir"
+   ]
+  },
+  "griffon": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "dragon",
+   "aliases": [
+    "griffon",
+    "griffin",
+    "hippogriffe",
+    "chimere",
+    "manticore"
+   ]
+  },
+  "scarabee": {
+   "class": "quadruped",
+   "status": "approche",
+   "base": "turtle",
+   "aliases": [
+    "scarabee",
+    "beetle",
+    "coccinelle",
+    "ladybug",
+    "cafard",
+    "fourmi",
+    "ant",
+    "insecte"
+   ]
+  },
+  "araignee": {
+   "class": "quadruped",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "araignee",
+    "spider",
+    "tarentule",
+    "tarantula"
+   ]
+  },
+  "scorpion": {
+   "class": "quadruped",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "scorpion"
+   ]
+  },
+  "crabe": {
+   "class": "quadruped",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "crabe",
+    "crab",
+    "homard",
+    "ecrevisse",
+    "langouste",
+    "lobster"
+   ]
+  },
+  "dauphin": {
+   "class": "swimmer",
+   "status": "archetype",
+   "base": "dolphin",
+   "aliases": [
+    "dauphin",
+    "dolphin",
+    "marsouin"
+   ]
+  },
+  "requin": {
+   "class": "swimmer",
+   "status": "archetype",
+   "base": "shark",
+   "aliases": [
+    "requin",
+    "shark"
+   ]
+  },
+  "poisson": {
+   "class": "swimmer",
+   "status": "archetype",
+   "base": "fish",
+   "aliases": [
+    "poisson",
+    "fish",
+    "carpe",
+    "koi",
+    "piranha",
+    "poisson-globe",
+    "truite",
+    "saumon"
+   ]
+  },
+  "baleine": {
+   "class": "swimmer",
+   "status": "archetype",
+   "base": "whale",
+   "aliases": [
+    "baleine",
+    "whale",
+    "orque",
+    "orca",
+    "cachalot"
+   ]
+  },
+  "tortue de mer": {
+   "class": "swimmer",
+   "status": "archetype",
+   "base": "seaturtle",
+   "aliases": [
+    "tortue de mer",
+    "sea turtle",
+    "tortue marine"
+   ]
+  },
+  "raie": {
+   "class": "swimmer",
+   "status": "approche",
+   "base": "fish",
+   "aliases": [
+    "raie",
+    "manta",
+    "ray"
+   ]
+  },
+  "hippocampe": {
+   "class": "swimmer",
+   "status": "approche",
+   "base": "fish",
+   "aliases": [
+    "hippocampe",
+    "seahorse",
+    "cheval de mer"
+   ]
+  },
+  "phoque": {
+   "class": "swimmer",
+   "status": "approche",
+   "base": "dolphin",
+   "aliases": [
+    "phoque",
+    "otarie",
+    "morse",
+    "seal",
+    "walrus"
+   ]
+  },
+  "pieuvre": {
+   "class": "swimmer",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "pieuvre",
+    "poulpe",
+    "octopus",
+    "calamar",
+    "seiche",
+    "squid",
+    "kraken"
+   ]
+  },
+  "oiseau": {
+   "class": "flyer",
+   "status": "archetype",
+   "base": "bird",
+   "aliases": [
+    "oiseau",
+    "bird",
+    "moineau",
+    "rouge-gorge",
+    "pigeon",
+    "perroquet",
+    "colibri",
+    "corbeau",
+    "corneille",
+    "mouette"
+   ]
+  },
+  "chouette": {
+   "class": "flyer",
+   "status": "archetype",
+   "base": "owl",
+   "aliases": [
+    "chouette",
+    "hibou",
+    "owl"
+   ]
+  },
+  "aigle": {
+   "class": "flyer",
+   "status": "archetype",
+   "base": "eagle",
+   "aliases": [
+    "aigle",
+    "faucon",
+    "vautour",
+    "eagle",
+    "hawk",
+    "falcon",
+    "rapace"
+   ]
+  },
+  "chauve-souris": {
+   "class": "flyer",
+   "status": "archetype",
+   "base": "bat",
+   "aliases": [
+    "chauve-souris",
+    "chauve souris",
+    "bat"
+   ]
+  },
+  "abeille": {
+   "class": "flyer",
+   "status": "archetype",
+   "base": "bee",
+   "aliases": [
+    "abeille",
+    "bee",
+    "guepe",
+    "frelon",
+    "bourdon",
+    "wasp",
+    "moustique",
+    "mouche"
+   ]
+  },
+  "papillon": {
+   "class": "flyer",
+   "status": "approche",
+   "base": "bee",
+   "aliases": [
+    "papillon",
+    "butterfly",
+    "mite",
+    "moth",
+    "phalene"
+   ]
+  },
+  "libellule": {
+   "class": "flyer",
+   "status": "approche",
+   "base": "bee",
+   "aliases": [
+    "libellule",
+    "dragonfly",
+    "demoiselle"
+   ]
+  },
+  "phenix": {
+   "class": "flyer",
+   "status": "approche",
+   "base": "eagle",
+   "aliases": [
+    "phenix",
+    "phoenix",
+    "thunderbird"
+   ]
+  },
+  "grenouille": {
+   "class": "hopper",
+   "status": "archetype",
+   "base": "frog",
+   "aliases": [
+    "grenouille",
+    "crapaud",
+    "frog",
+    "toad",
+    "tetard"
+   ]
+  },
+  "lapin": {
+   "class": "hopper",
+   "status": "archetype",
+   "base": "rabbit",
+   "aliases": [
+    "lapin",
+    "lievre",
+    "lapereau",
+    "rabbit",
+    "bunny",
+    "hare"
+   ]
+  },
+  "kangourou": {
+   "class": "hopper",
+   "status": "archetype",
+   "base": "kangaroo",
+   "aliases": [
+    "kangourou",
+    "wallaby",
+    "kangaroo"
+   ]
+  },
+  "sauterelle": {
+   "class": "hopper",
+   "status": "approche",
+   "base": "frog",
+   "aliases": [
+    "sauterelle",
+    "criquet",
+    "grillon",
+    "grasshopper",
+    "cricket"
+   ]
+  },
+  "serpent": {
+   "class": "serpent",
+   "status": "archetype",
+   "base": "snake",
+   "aliases": [
+    "serpent",
+    "snake",
+    "vipere",
+    "python",
+    "boa",
+    "couleuvre",
+    "anguille",
+    "eel"
+   ]
+  },
+  "cobra": {
+   "class": "serpent",
+   "status": "archetype",
+   "base": "cobra",
+   "aliases": [
+    "cobra",
+    "naja"
+   ]
+  },
+  "ver": {
+   "class": "serpent",
+   "status": "archetype",
+   "base": "worm",
+   "aliases": [
+    "ver",
+    "ver de terre",
+    "worm",
+    "asticot",
+    "sangsue",
+    "larve"
+   ]
+  },
+  "chenille": {
+   "class": "serpent",
+   "status": "archetype",
+   "base": "caterpillar_base",
+   "aliases": [
+    "chenille",
+    "caterpillar",
+    "mille-pattes",
+    "centipede"
+   ]
+  },
+  "dragon serpent": {
+   "class": "serpent",
+   "status": "approche",
+   "base": "snake",
+   "aliases": [
+    "dragon chinois",
+    "dragon serpent",
+    "naga",
+    "leviathan",
+    "serpent de mer",
+    "basilic"
+   ]
+  },
+  "escargot": {
+   "class": "serpent",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "escargot",
+    "limace",
+    "snail",
+    "slug"
+   ]
+  },
+  "slime": {
+   "class": "blob",
+   "status": "archetype",
+   "base": "slime",
+   "aliases": [
+    "slime",
+    "blob",
+    "blop",
+    "poring",
+    "gelee",
+    "bouboule",
+    "goutte",
+    "gluant",
+    "jelly"
+   ]
+  },
+  "fantome": {
+   "class": "blob",
+   "status": "archetype",
+   "base": "ghost",
+   "aliases": [
+    "fantome",
+    "ghost",
+    "spectre",
+    "esprit",
+    "ame"
+   ]
+  },
+  "champignon": {
+   "class": "blob",
+   "status": "archetype",
+   "base": "mushroom",
+   "aliases": [
+    "champignon",
+    "mushroom",
+    "amanite",
+    "cepe"
+   ]
+  },
+  "feu follet": {
+   "class": "blob",
+   "status": "approche",
+   "base": "ghost",
+   "aliases": [
+    "feu follet",
+    "wisp",
+    "will-o-wisp",
+    "flamme vivante"
+   ]
+  },
+  "nuage": {
+   "class": "blob",
+   "status": "approche",
+   "base": "blob_base",
+   "aliases": [
+    "nuage",
+    "cloud",
+    "brume vivante"
+   ]
+  },
+  "rocher vivant": {
+   "class": "blob",
+   "status": "approche",
+   "base": "blob_base",
+   "aliases": [
+    "rocher vivant",
+    "caillou",
+    "pierre vivante",
+    "geode",
+    "cristal vivant"
+   ]
+  },
+  "oeil volant": {
+   "class": "blob",
+   "status": "approche",
+   "base": "ghost",
+   "aliases": [
+    "oeil volant",
+    "beholder",
+    "eyeball"
+   ]
+  },
+  "meduse": {
+   "class": "blob",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "meduse",
+    "jellyfish"
+   ]
+  },
+  "plante carnivore": {
+   "class": "blob",
+   "status": "a_creer",
+   "base": null,
+   "aliases": [
+    "plante carnivore",
+    "dionee",
+    "fleur vivante",
+    "flytrap"
+   ]
+  }
+ },
+ "elements": {
+  "feu": [
+   "feu",
+   "fire",
+   "flamme",
+   "enflamme",
+   "ardent",
+   "brulant",
+   "braise",
+   "lave",
+   "magma",
+   "volcan",
+   "pyro"
+  ],
+  "eclair": [
+   "eclair",
+   "electrique",
+   "electrik",
+   "foudre",
+   "tonnerre",
+   "orage",
+   "thunder",
+   "lightning",
+   "electric",
+   "statique"
+  ],
+  "eau": [
+   "eau",
+   "aquatique",
+   "water",
+   "marin",
+   "ocean",
+   "riviere",
+   "vague",
+   "pluie",
+   "hydro"
+  ],
+  "glace": [
+   "glace",
+   "givre",
+   "gele",
+   "neige",
+   "ice",
+   "frost",
+   "snow",
+   "polaire",
+   "cryo",
+   "glacial"
+  ],
+  "plante": [
+   "plante",
+   "vegetal",
+   "feuille",
+   "foret",
+   "fleur",
+   "herbe",
+   "plant",
+   "leaf",
+   "grass",
+   "nature",
+   "mousse"
+  ],
+  "roche": [
+   "roche",
+   "pierre",
+   "rocher",
+   "rock",
+   "stone",
+   "terre",
+   "montagne",
+   "cristal",
+   "sable"
+  ],
+  "air": [
+   "air",
+   "vent",
+   "wind",
+   "tempete",
+   "tornade",
+   "ciel",
+   "aerien",
+   "brise",
+   "ouragan"
+  ],
+  "lumiere": [
+   "lumiere",
+   "light",
+   "lumineux",
+   "sacre",
+   "solaire",
+   "soleil",
+   "celeste",
+   "divin",
+   "etoile"
+  ],
+  "tenebres": [
+   "tenebres",
+   "ombre",
+   "obscur",
+   "darkness",
+   "dark",
+   "shadow",
+   "nuit",
+   "maudit",
+   "demoniaque"
+  ],
+  "acide": [
+   "acide",
+   "acid",
+   "corrosif",
+   "toxique",
+   "poison",
+   "venin",
+   "venimeux",
+   "radioactif"
+  ]
+ },
+ "classes": [
+  "biped",
+  "quadruped",
+  "swimmer",
+  "flyer",
+  "hopper",
+  "serpent",
+  "blob"
+ ]
+}

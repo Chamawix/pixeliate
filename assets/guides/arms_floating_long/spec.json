@@ -1,0 +1,117 @@
+{
+ "name": "arms_floating_long",
+ "description": "Arms body plan, variant long: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "arms_floating",
+ "shape_id": 4,
+ "shape_label": "Arms",
+ "locomotion": "biped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [],
+ "bones": [
+  {
+   "name": "torso",
+   "at": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.185,
+      0.15,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.16,
+      0.16,
+      0.152
+     ],
+     "off": [
+      0.0,
+      -0.25,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm",
+   "parent": "torso",
+   "offset": [
+    0.0,
+    -0.08,
+    0.16
+   ],
+   "dir": [
+    0.25,
+    1.0,
+    0.45
+   ],
+   "len": 0.4814,
+   "region": "arm",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.06,
+     "r1": 0.05
+    }
+   ]
+  },
+  {
+   "name": "hand",
+   "parent": "arm",
+   "dir": [
+    0.25,
+    1.0,
+    0.45
+   ],
+   "len": 0.0,
+   "region": "hand",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    }
+   ]
+  }
+ ],
+ "floating": true,
+ "origin_px128": [
+  64,
+  117
+ ]
+}

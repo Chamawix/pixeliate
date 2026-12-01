@@ -1,0 +1,128 @@
+{
+ "name": "bugwings_two_broad",
+ "description": "Bug wings body plan, variant broad: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "bugwings_two",
+ "shape_id": 13,
+ "shape_label": "Bug wings",
+ "locomotion": "flyer",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.257,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.13,
+      0.13,
+      0.13
+     ],
+     "off": [
+      0.1,
+      -0.24,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wing_u",
+   "parent": "body",
+   "offset": [
+    0.0,
+    -0.12,
+    0.1
+   ],
+   "dir": [
+    0.1,
+    -0.3,
+    1.0
+   ],
+   "len": 0.52,
+   "region": "wing",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.26,
+      0.14,
+      0.04
+     ],
+     "c": 0.5,
+     "align": true
+    }
+   ]
+  },
+  {
+   "name": "wing_l",
+   "parent": "body",
+   "offset": [
+    0.0,
+    0.06,
+    0.1
+   ],
+   "dir": [
+    0.05,
+    0.2,
+    1.0
+   ],
+   "len": 0.42,
+   "region": "wing",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.21,
+      0.11,
+      0.035
+     ],
+     "c": 0.5,
+     "align": true
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "pixeliate": {
+    "standard": 2,
+    "archetype": "retouch",
+    "tool": "remove_background",
+    "name": {"en": "Remove background (retouch)", "fr": "Retirer le fond (retouche)", "es": "Quitar el fondo (retoque)"},
+    "notes": {
+      "en": "No model: the colour of the top-left corner becomes transparent (tolerance = how close a colour must be). Built with Pixeliate's PxKeyBackground node (numpy). Runs on the CPU in well under a second.",
+      "fr": "Sans modèle : la couleur du coin haut-gauche devient transparente (tolérance = à quel point une couleur doit être proche). Fait avec le noeud PxKeyBackground de Pixeliate (numpy). Tourne sur le CPU en moins d'une seconde.",
+      "es": "Sin modelo: el color de la esquina superior izquierda se vuelve transparente (tolerancia = qué tan parecido debe ser un color). Hecho con el nodo PxKeyBackground de Pixeliate (numpy). Corre en la CPU en menos de un segundo."
+    },
+    "author": "Pixeliate",
+    "licence": "AGPL-3.0-or-later",
+    "models": [],
+    "custom_nodes": ["comfyui-pixeliate"],
+    "vram_gb": 0.5,
+    "minutes": {"gtx1660_6gb": 0.1},
+    "tiers": ["none", "light", "full", "high"],
+    "cloud": null,
+    "params": [
+      {"id": "tolerance", "label": {"en": "Tolerance", "fr": "Tolérance", "es": "Tolerancia"},
+       "type": "int", "min": 0, "max": 128, "default": 16, "input": "tolerance"}
+    ]
+  },
+  "workflow": {
+    "1": {"class_type": "LoadImage", "inputs": {"image": "retouch_in.png", "upload": "image"},
+          "_meta": {"title": "px:image"}},
+    "2": {"class_type": "PxKeyBackground", "inputs": {"image": ["1", 0], "tolerance": 16},
+          "_meta": {"title": "px:param:tolerance"}},
+    "3": {"class_type": "SaveImage", "inputs": {"images": ["2", 0], "filename_prefix": "pixeliate_retouch_key"},
+          "_meta": {"title": "px:out"}}
+  }
+}

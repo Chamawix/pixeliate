@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea to discuss
+    url: https://github.com/Chamawix/pixeliate/discussions
+    about: How do I...? Would it make sense to...? Ask in Discussions, issues are for work to do.
+  - name: Security problem
+    url: https://github.com/Chamawix/pixeliate/security/advisories/new
+    about: Do not open a public issue for a vulnerability. See SECURITY.md.

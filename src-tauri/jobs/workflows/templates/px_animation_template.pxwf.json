@@ -1,0 +1,282 @@
+{
+ "pixeliate": {
+  "standard": 1,
+  "slot": "animation",
+  "name": {
+   "en": "Wan 2.2 14B image-to-video (high end)",
+   "fr": "Wan 2.2 14B image vers vidéo (haut de gamme)",
+   "es": "Wan 2.2 14B imagen a vídeo (gama alta)"
+  },
+  "notes": {
+   "en": "Animates the layer from a motion prompt. Validated on a 16 GB card (Kaggle T4): 49 frames in 401 s. Too heavy for 6 GB. Also the animation TEMPLATE: px:image = start frame, px:frames = length, px:output = the frame batch.",
+   "fr": "Anime le calque d'après une phrase de mouvement. Validé sur une carte de 16 Go (T4 Kaggle) : 49 frames en 401 s. Trop lourd pour 6 Go. Sert aussi de MODÈLE d'animation : px:image = image de départ, px:frames = longueur, px:output = le lot de frames.",
+   "es": "Anima la capa a partir de una frase de movimiento. Validado en una tarjeta de 16 GB (T4 de Kaggle): 49 fotogramas en 401 s. Demasiado pesado para 6 GB. También es la PLANTILLA de animación."
+  },
+  "author": "Pixeliate",
+  "models": [
+   {
+    "file": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf",
+    "folder": "unet",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/QuantStack/Wan2.2-I2V-A14B-GGUF"
+   },
+   {
+    "file": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf",
+    "folder": "unet",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/QuantStack/Wan2.2-I2V-A14B-GGUF"
+   },
+   {
+    "file": "lightning_high.safetensors",
+    "folder": "loras",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning"
+   },
+   {
+    "file": "lightning_low.safetensors",
+    "folder": "loras",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning"
+   },
+   {
+    "file": "umt5-xxl-encoder-Q4_K_M.gguf",
+    "folder": "text_encoders",
+    "licence": "Apache-2.0"
+   },
+   {
+    "file": "wan_2.1_vae.safetensors",
+    "folder": "vae",
+    "licence": "Apache-2.0"
+   }
+  ],
+  "custom_nodes": [
+   "ComfyUI-GGUF"
+  ],
+  "vram_gb": 16,
+  "minutes": {
+   "t4_16gb": 7
+  },
+  "cloud": null
+ },
+ "workflow": {
+  "1": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf"
+   }
+  },
+  "2": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "lora_name": "lightning_high.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "3": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "model": [
+     "2",
+     0
+    ],
+    "shift": 5.0
+   }
+  },
+  "4": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf"
+   }
+  },
+  "5": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "4",
+     0
+    ],
+    "lora_name": "lightning_low.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "6": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "shift": 5.0
+   }
+  },
+  "7": {
+   "class_type": "CLIPLoaderGGUF",
+   "inputs": {
+    "clip_name": "umt5-xxl-encoder-Q4_K_M.gguf",
+    "type": "wan"
+   }
+  },
+  "8": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "the character walks in place, static camera, plain white background",
+    "clip": [
+     "7",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:prompt"
+   }
+  },
+  "9": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "blurry, camera movement, background change, text, watermark",
+    "clip": [
+     "7",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:negative"
+   }
+  },
+  "10": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "wan_2.1_vae.safetensors"
+   }
+  },
+  "11": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "start.png"
+   },
+   "_meta": {
+    "title": "px:image"
+   }
+  },
+  "12": {
+   "class_type": "WanImageToVideo",
+   "inputs": {
+    "positive": [
+     "8",
+     0
+    ],
+    "negative": [
+     "9",
+     0
+    ],
+    "vae": [
+     "10",
+     0
+    ],
+    "width": 512,
+    "height": 704,
+    "length": 49,
+    "batch_size": 1,
+    "start_image": [
+     "11",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:frames"
+   }
+  },
+  "13": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "3",
+     0
+    ],
+    "add_noise": "enable",
+    "noise_seed": 2024,
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "positive": [
+     "12",
+     0
+    ],
+    "negative": [
+     "12",
+     1
+    ],
+    "latent_image": [
+     "12",
+     2
+    ],
+    "start_at_step": 0,
+    "end_at_step": 2,
+    "return_with_leftover_noise": "enable"
+   },
+   "_meta": {
+    "title": "px:seed"
+   }
+  },
+  "14": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "model": [
+     "6",
+     0
+    ],
+    "add_noise": "disable",
+    "noise_seed": 2024,
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "positive": [
+     "12",
+     0
+    ],
+    "negative": [
+     "12",
+     1
+    ],
+    "latent_image": [
+     "13",
+     0
+    ],
+    "start_at_step": 2,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "disable"
+   }
+  },
+  "15": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "14",
+     0
+    ],
+    "vae": [
+     "10",
+     0
+    ]
+   }
+  },
+  "16": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "15",
+     0
+    ],
+    "filename_prefix": "pixeliate_anim"
+   },
+   "_meta": {
+    "title": "px:output"
+   }
+  }
+ }
+}

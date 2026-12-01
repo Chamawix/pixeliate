@@ -1,0 +1,246 @@
+{
+ "pixeliate": {
+  "standard": 1,
+  "slot": "image",
+  "name": {
+   "en": "Krea2 (faithful, default)",
+   "fr": "Krea2 (fidèle, par défaut)",
+   "es": "Krea2 (fiel, por defecto)"
+  },
+  "notes": {
+   "en": "Repaints the guide (silhouette or clay) in the prompt's words, keeping its pose. Measured ~5 min per 512 px image on a GTX 1660 6 GB.",
+   "fr": "Repeint le guide (silhouette ou argile) avec les mots de la demande, en gardant la pose. Mesuré ~5 min par image 512 px sur une GTX 1660 6 Go.",
+   "es": "Repinta la guía (silueta o arcilla) con las palabras del pedido, manteniendo la pose. Medido ~5 min por imagen de 512 px en una GTX 1660 6 GB."
+  },
+  "author": "Pixeliate",
+  "models": [
+   {
+    "file": "krea2_turbo-Q2_K.gguf",
+    "folder": "unet",
+    "licence": "Krea 2 Community License (free below 1 M USD yearly revenue, see url)",
+    "url": "https://www.krea.ai/krea-2-licensing"
+   },
+   {
+    "file": "qwen3vl_4b_fp8_scaled.safetensors",
+    "folder": "text_encoders",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"
+   },
+   {
+    "file": "qwen_image_vae.safetensors",
+    "folder": "vae",
+    "licence": "Apache-2.0 (Qwen-Image 1.x VAE; later Qwen-Image releases have other terms, check yours)",
+    "url": "https://huggingface.co/Qwen/Qwen-Image"
+   },
+   {
+    "file": "krea2_identity_edit_v1_2.safetensors",
+    "folder": "loras",
+    "licence": "Krea 2 Community License (commercial use free below 1 M USD yearly revenue; this v1.2 file only, the V2 files have stricter terms)",
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit"
+   }
+  ],
+  "custom_nodes": [
+   "ComfyUI-GGUF",
+   "comfyui-krea2edit"
+  ],
+  "vram_gb": 5.6,
+  "minutes": {
+   "gtx1660_6gb": 5
+  },
+  "cloud": null
+ },
+ "workflow": {
+  "55": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "krea2_turbo-Q2_K.gguf"
+   }
+  },
+  "56": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+    "type": "krea2",
+    "device": "default"
+   }
+  },
+  "57": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   }
+  },
+  "71": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "55",
+     0
+    ],
+    "lora_name": "krea2_identity_edit_v1_2.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "72": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "guide.png",
+    "upload": "image"
+   },
+   "_meta": {
+    "title": "px:guide"
+   }
+  },
+  "73": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "72",
+     0
+    ],
+    "vae": [
+     "57",
+     0
+    ]
+   }
+  },
+  "82": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 512,
+    "height": 512,
+    "batch_size": 1
+   },
+   "_meta": {
+    "title": "px:size"
+   }
+  },
+  "79": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "71",
+     0
+    ],
+    "source_latent": [
+     "73",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "57",
+     0
+    ],
+    "source_image": [
+     "72",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "82",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "84": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "56",
+     0
+    ],
+    "image": [
+     "72",
+     0
+    ],
+    "image_b": null,
+    "prompt": "a pixel art game character",
+    "max_length": 768,
+    "extra": ""
+   },
+   "_meta": {
+    "title": "px:prompt"
+   }
+  },
+  "85": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "56",
+     0
+    ],
+    "image": [
+     "72",
+     0
+    ],
+    "image_b": null,
+    "prompt": "",
+    "max_length": 768,
+    "extra": ""
+   },
+   "_meta": {
+    "title": "px:negative"
+   }
+  },
+  "53": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "79",
+     0
+    ],
+    "positive": [
+     "84",
+     0
+    ],
+    "negative": [
+     "85",
+     0
+    ],
+    "latent_image": [
+     "82",
+     0
+    ],
+    "seed": 2024,
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   },
+   "_meta": {
+    "title": "px:seed"
+   }
+  },
+  "54": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "53",
+     0
+    ],
+    "vae": [
+     "57",
+     0
+    ]
+   }
+  },
+  "29": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "54",
+     0
+    ],
+    "filename_prefix": "pixelrig_restyle"
+   },
+   "_meta": {
+    "title": "px:output"
+   }
+  }
+ }
+}

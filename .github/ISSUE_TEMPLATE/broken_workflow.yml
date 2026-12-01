@@ -1,0 +1,31 @@
+name: A workflow does not import or run
+description: A workflow from the gallery, or your own, fails in Pixeliate
+labels: ["workflow", "needs-triage"]
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Which workflow?
+      description: "Gallery entry (e.g. animation/pixeliate-wan22-14b-lightning) or 'my own'."
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: The message Pixeliate showed
+      description: The import window or the queue names the node and the reason. Paste it.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Card and memory
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: Checked
+      options:
+        - label: "The models it needs are installed (Pixeliate lists the missing ones)"
+        - label: "The custom nodes it needs are installed in ComfyUI"
+        - label: "`python tools/community_workflows.py check --strict` passes on the file"

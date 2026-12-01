@@ -1,0 +1,31 @@
+Pixeliate
+Copyright (C) 2026 Chamawix and the Pixeliate contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version (see LICENSE). It is distributed WITHOUT ANY WARRANTY; without even the implied warranty
+of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Third-party software used by Pixeliate keeps its own licence. The main components:
+
+  Tauri                  MIT or Apache-2.0
+  Vite                   MIT
+  Python 3.12 (Linux and macOS builds)  PSF-2.0  (python-build-standalone, CPython 3.12.16, release 20261124; its
+                         bundled libraries keep their own licences. The Windows build is python.org's embeddable Python.)
+  Playwright (tests)     Apache-2.0
+  ComfyUI                GPL-3.0     (a separate program Pixeliate drives over HTTP; not bundled)
+  ComfyUI-GGUF           Apache-2.0  (optional custom nodes, installed by the user)
+
+Audit of 2026-11-30: the 460 Rust crates are under MIT, Apache-2.0, BSD, Zlib, Unicode-3.0, Unlicense, MPL-2.0 or
+CDLA-Permissive-2.0, and the only runtime npm dependency (@tauri-apps/api) is MIT or Apache-2.0: all compatible
+with AGPL-3.0. Re-run `cargo metadata` and check the npm lock file before each release.
+
+MODELS ARE NOT PART OF PIXELIATE. Pixeliate does not distribute any model weights and never downloads one by
+itself. Each workflow lists the models it needs with their licence and source. Using a model is governed by
+that model's licence, including any non-commercial or revenue restriction, which is your responsibility.
+The community gallery flags non-commercial models.
+
+Krea 2 (the default painter of the shipped workflows) is licensed by Krea under the Krea 2 Community License
+Agreement (https://www.krea.ai/krea-2-licensing): commercial use is free while your company-wide yearly revenue
+stays under 1 million USD, you own the images you generate, and a deployment must apply content filtering.
+Pixeliate does not contain or download Krea 2: you install it yourself in ComfyUI and accept its licence there.

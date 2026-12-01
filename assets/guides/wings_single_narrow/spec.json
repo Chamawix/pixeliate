@@ -1,0 +1,99 @@
+{
+ "name": "wings_single_narrow",
+ "description": "Wings body plan, variant narrow: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "wings_single",
+ "shape_id": 9,
+ "shape_label": "Wings",
+ "locomotion": "flyer",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [],
+ "bones": [
+  {
+   "name": "body",
+   "at": [
+    0.0,
+    0.55,
+    0.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "body",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.237,
+      0.22,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.14,
+      0.14,
+      0.14
+     ],
+     "off": [
+      0.08,
+      -0.27,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wing",
+   "parent": "body",
+   "offset": [
+    0.0,
+    -0.08,
+    0.12
+   ],
+   "dir": [
+    0.2,
+    -0.35,
+    1.0
+   ],
+   "len": 0.36,
+   "region": "wing",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.18,
+      0.08,
+      0.05
+     ],
+     "c": 0.5,
+     "align": true
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}

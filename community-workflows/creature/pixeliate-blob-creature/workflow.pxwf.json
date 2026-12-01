@@ -1,0 +1,1675 @@
+{
+ "pixeliate": {
+  "standard": 2,
+  "archetype": "creature",
+  "pixelized": true,
+  "name": {
+   "en": "Blob creature, ComfyUI",
+   "fr": "Monstre blob, ComfyUI",
+   "es": "Criatura blob, ComfyUI"
+  },
+  "notes": {
+   "en": "Blob chain as ComfyUI nodes, end to end: the rest body, Krea2 paints 7 views (a preview each), the 8 directions come out mirrored (previews). Fit (Recaler) puts the paintings on the 3D silhouette, then warp (Deformer) makes two animated clips, idle and hop: 8 directions x 16 frames, 128 px, one palette per clip. Outputs: px:out:idle:<DIR> and px:out:hop:<DIR>. Body, geometry, fit and warp run on the CPU; only Krea2 uses the GPU. The run time is measured later, on the card. Type what the monster is (e.g. a fire slime with big eyes): the clay-repainting and pixel-art style words are added for you.",
+   "fr": "Chaîne blob en nœuds ComfyUI, de bout en bout : le corps au repos, Krea2 peint 7 vues (un aperçu à chaque vue), les 8 directions sortent en miroir (aperçus). Le recalage (Recaler) pose les peintures sur la silhouette 3D, puis la déformation (Déformer) fait deux clips animés, idle et hop : 8 directions x 16 images, 128 px, une palette par clip. Sorties : px:out:idle:<DIR> et px:out:hop:<DIR>. Corps, géométrie, recalage et déformation tournent sur le CPU ; seul Krea2 utilise le GPU. La durée sera mesurée plus tard, sur la carte. Décrivez le monstre (ex. un slime de feu aux grands yeux) : les mots de style (repeindre l'argile, pixel art) sont ajoutés pour vous.",
+   "es": "Cadena blob en nodos de ComfyUI, de principio a fin: el cuerpo en reposo, Krea2 pinta 7 vistas (una vista previa por cada una), las 8 direcciones salen en espejo (vistas previas). El recalado (Recaler) pone las pinturas sobre la silueta 3D y luego la deformación (Deformer) crea dos clips animados, idle y hop: 8 direcciones x 16 imágenes, 128 px, una paleta por clip. Salidas: px:out:idle:<DIR> y px:out:hop:<DIR>. Cuerpo, geometría, recalado y deformación van en CPU; solo Krea2 usa la GPU. El tiempo de ejecución se medirá más tarde, en la tarjeta. Describa el monstruo (p. ej. un slime de fuego con ojos grandes): las palabras de estilo (repintar la arcilla, pixel art) se añaden por usted."
+  },
+  "author": "Pixeliate team",
+  "models": [
+   {
+    "file": "krea2_turbo-Q2_K.gguf",
+    "folder": "unet",
+    "licence": "Krea 2 Community License (free below 1 M USD yearly revenue, see url)",
+    "url": "https://www.krea.ai/krea-2-licensing"
+   },
+   {
+    "file": "qwen3vl_4b_fp8_scaled.safetensors",
+    "folder": "text_encoders",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"
+   },
+   {
+    "file": "qwen_image_vae.safetensors",
+    "folder": "vae",
+    "licence": "Apache-2.0 (Qwen-Image 1.x VAE; later Qwen-Image releases have other terms, check yours)",
+    "url": "https://huggingface.co/Qwen/Qwen-Image"
+   },
+   {
+    "file": "krea2_identity_edit_v1_2.safetensors",
+    "folder": "loras",
+    "licence": "Krea 2 Community License (commercial use free below 1 M USD yearly revenue; this v1.2 file only, the V2 files have stricter terms)",
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit"
+   }
+  ],
+  "custom_nodes": [
+   {
+    "name": "comfyui-pixeliate",
+    "url": "https://github.com/Chamawix/pixeliate/tree/main/comfyui-pixeliate"
+   },
+   {
+    "name": "ComfyUI-GGUF",
+    "url": "https://github.com/city96/ComfyUI-GGUF"
+   },
+   {
+    "name": "comfyui-krea2edit",
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit"
+   }
+  ],
+  "vram_gb": 5.6,
+  "minutes": {
+   "gtx1660_6gb": 79
+  },
+  "tiers": [],
+  "cloud": null,
+  "params": [],
+  "licence": "Apache-2.0"
+ },
+ "workflow": {
+  "10": {
+   "class_type": "UnetLoaderGGUF",
+   "inputs": {
+    "unet_name": "krea2_turbo-Q2_K.gguf"
+   }
+  },
+  "11": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+    "type": "krea2",
+    "device": "default"
+   }
+  },
+  "12": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   }
+  },
+  "13": {
+   "class_type": "LoraLoaderModelOnly",
+   "inputs": {
+    "model": [
+     "10",
+     0
+    ],
+    "lora_name": "krea2_identity_edit_v1_2.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "14": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 512,
+    "height": 512,
+    "batch_size": 1
+   },
+   "_meta": {
+    "title": "px:size"
+   }
+  },
+  "15": {
+   "class_type": "PxText",
+   "inputs": {
+    "text": "a small cute slime monster: a round, glossy soft jelly with a few bubbles inside and a gentle rim light"
+   },
+   "_meta": {
+    "title": "px:prompt"
+   }
+  },
+  "16": {
+   "class_type": "PxText",
+   "inputs": {
+    "text": ""
+   },
+   "_meta": {
+    "title": "px:negative"
+   }
+  },
+  "17": {
+   "class_type": "PxBlobBody",
+   "inputs": {}
+  },
+  "18": {
+   "class_type": "PxBlobGeometry",
+   "inputs": {
+    "key": [
+     "17",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:frames"
+   }
+  },
+  "100": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 0,
+    "length": 1
+   }
+  },
+  "101": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "100",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "102": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "101",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "100",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "103": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "100",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "904",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "104": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "100",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "105": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "102",
+     0
+    ],
+    "positive": [
+     "103",
+     0
+    ],
+    "negative": [
+     "104",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   },
+   "_meta": {
+    "title": "view sampler"
+   }
+  },
+  "106": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "105",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "107": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "106",
+     0
+    ],
+    "label": "vue S"
+   }
+  },
+  "120": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 1,
+    "length": 1
+   }
+  },
+  "121": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "120",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "122": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "121",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "120",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "123": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "120",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "904",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "124": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "120",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "125": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "122",
+     0
+    ],
+    "positive": [
+     "123",
+     0
+    ],
+    "negative": [
+     "124",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "126": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "125",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "127": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "126",
+     0
+    ],
+    "label": "vue SE"
+   }
+  },
+  "140": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 2,
+    "length": 1
+   }
+  },
+  "141": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "140",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "142": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "141",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "140",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "143": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "140",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "904",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "144": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "140",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "145": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "142",
+     0
+    ],
+    "positive": [
+     "143",
+     0
+    ],
+    "negative": [
+     "144",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "146": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "145",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "147": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "146",
+     0
+    ],
+    "label": "vue SW"
+   }
+  },
+  "160": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 3,
+    "length": 1
+   }
+  },
+  "161": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "160",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "162": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "161",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "160",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "163": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "160",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "904",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "164": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "160",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "165": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "162",
+     0
+    ],
+    "positive": [
+     "163",
+     0
+    ],
+    "negative": [
+     "164",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "166": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "165",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "167": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "166",
+     0
+    ],
+    "label": "vue W"
+   }
+  },
+  "180": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 4,
+    "length": 1
+   }
+  },
+  "181": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "180",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "182": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "181",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "180",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "183": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "180",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "907",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "184": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "180",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "185": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "182",
+     0
+    ],
+    "positive": [
+     "183",
+     0
+    ],
+    "negative": [
+     "184",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "186": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "185",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "187": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "186",
+     0
+    ],
+    "label": "vue N"
+   }
+  },
+  "200": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 5,
+    "length": 1
+   }
+  },
+  "201": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "200",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "202": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "201",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "200",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "203": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "200",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "907",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "204": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "200",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "205": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "202",
+     0
+    ],
+    "positive": [
+     "203",
+     0
+    ],
+    "negative": [
+     "204",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "206": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "205",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "207": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "206",
+     0
+    ],
+    "label": "vue NE"
+   }
+  },
+  "220": {
+   "class_type": "ImageFromBatch",
+   "inputs": {
+    "image": [
+     "18",
+     0
+    ],
+    "batch_index": 6,
+    "length": 1
+   }
+  },
+  "221": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "220",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "222": {
+   "class_type": "Krea2EditModelPatch",
+   "inputs": {
+    "model": [
+     "13",
+     0
+    ],
+    "source_latent": [
+     "221",
+     0
+    ],
+    "source_latent_b": null,
+    "ref_boost_mask": null,
+    "vae": [
+     "12",
+     0
+    ],
+    "source_image": [
+     "220",
+     0
+    ],
+    "source_image_b": null,
+    "target_latent": [
+     "14",
+     0
+    ],
+    "ref_boost": 1,
+    "ref_boost_mode": 1,
+    "resize_mode": "fit"
+   }
+  },
+  "223": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "220",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "907",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "224": {
+   "class_type": "Krea2EditGroundedEncode",
+   "inputs": {
+    "clip": [
+     "11",
+     0
+    ],
+    "image": [
+     "220",
+     0
+    ],
+    "image_b": null,
+    "prompt": [
+     "16",
+     0
+    ],
+    "max_length": 768,
+    "extra": ""
+   }
+  },
+  "225": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "222",
+     0
+    ],
+    "positive": [
+     "223",
+     0
+    ],
+    "negative": [
+     "224",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ],
+    "seed": [
+     "905",
+     0
+    ],
+    "steps": 6,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1.0
+   }
+  },
+  "226": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "225",
+     0
+    ],
+    "vae": [
+     "12",
+     0
+    ]
+   }
+  },
+  "227": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "226",
+     0
+    ],
+    "label": "vue NW"
+   }
+  },
+  "300": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "107",
+     0
+    ],
+    "image2": [
+     "127",
+     0
+    ]
+   }
+  },
+  "301": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "300",
+     0
+    ],
+    "image2": [
+     "147",
+     0
+    ]
+   }
+  },
+  "302": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "301",
+     0
+    ],
+    "image2": [
+     "167",
+     0
+    ]
+   }
+  },
+  "303": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "302",
+     0
+    ],
+    "image2": [
+     "187",
+     0
+    ]
+   }
+  },
+  "304": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "303",
+     0
+    ],
+    "image2": [
+     "207",
+     0
+    ]
+   }
+  },
+  "305": {
+   "class_type": "ImageBatch",
+   "inputs": {
+    "image1": [
+     "304",
+     0
+    ],
+    "image2": [
+     "227",
+     0
+    ]
+   }
+  },
+  "310": {
+   "class_type": "PxSplitMirror",
+   "inputs": {
+    "images": [
+     "305",
+     0
+    ],
+    "layout": "blob7"
+   }
+  },
+  "400": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     0
+    ],
+    "label": "clé S"
+   }
+  },
+  "401": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     1
+    ],
+    "label": "clé SE"
+   }
+  },
+  "402": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     2
+    ],
+    "label": "clé E"
+   }
+  },
+  "403": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     3
+    ],
+    "label": "clé NE"
+   }
+  },
+  "404": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     4
+    ],
+    "label": "clé N"
+   }
+  },
+  "405": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     5
+    ],
+    "label": "clé NW"
+   }
+  },
+  "406": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     6
+    ],
+    "label": "clé W"
+   }
+  },
+  "407": {
+   "class_type": "PxPreview",
+   "inputs": {
+    "images": [
+     "310",
+     7
+    ],
+    "label": "clé SW"
+   }
+  },
+  "901": {
+   "class_type": "PxText",
+   "_meta": {
+    "title": "style: head"
+   },
+   "inputs": {
+    "text": "Repaint this grey clay figure as"
+   }
+  },
+  "902": {
+   "class_type": "PxText",
+   "_meta": {
+    "title": "style: tail"
+   },
+   "inputs": {
+    "text": "A cute pixel art game monster with simple, rounded shapes that read clearly, a small simple face. Keep the exact pose, position and silhouette of the figure. Crisp 16-bit pixel art, flat two-tone shading, clean solid colour regions, crisp one-pixel dark outlines, no dithering, no noise, no gradients, plain white background, no text, no labels, no grid lines."
+   }
+  },
+  "903": {
+   "class_type": "StringConcatenate",
+   "_meta": {
+    "title": "head + user words"
+   },
+   "inputs": {
+    "string_a": [
+     "901",
+     0
+    ],
+    "string_b": [
+     "15",
+     0
+    ],
+    "delimiter": " "
+   }
+  },
+  "904": {
+   "class_type": "StringConcatenate",
+   "_meta": {
+    "title": "full prompt"
+   },
+   "inputs": {
+    "string_a": [
+     "903",
+     0
+    ],
+    "string_b": [
+     "902",
+     0
+    ],
+    "delimiter": ". "
+   }
+  },
+  "500": {
+   "class_type": "PxBlobFit",
+   "inputs": {
+    "images": [
+     "305",
+     0
+    ]
+   }
+  },
+  "510": {
+   "class_type": "PxBlobWarp",
+   "inputs": {
+    "fitted": [
+     "500",
+     0
+    ],
+    "clip": "idle"
+   }
+  },
+  "530": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     0
+    ],
+    "filename_prefix": "px_blob_idle_S"
+   },
+   "_meta": {
+    "title": "px:out:idle:S"
+   }
+  },
+  "531": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     1
+    ],
+    "filename_prefix": "px_blob_idle_SE"
+   },
+   "_meta": {
+    "title": "px:out:idle:SE"
+   }
+  },
+  "532": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     2
+    ],
+    "filename_prefix": "px_blob_idle_E"
+   },
+   "_meta": {
+    "title": "px:out:idle:E"
+   }
+  },
+  "533": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     3
+    ],
+    "filename_prefix": "px_blob_idle_NE"
+   },
+   "_meta": {
+    "title": "px:out:idle:NE"
+   }
+  },
+  "534": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     4
+    ],
+    "filename_prefix": "px_blob_idle_N"
+   },
+   "_meta": {
+    "title": "px:out:idle:N"
+   }
+  },
+  "535": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     5
+    ],
+    "filename_prefix": "px_blob_idle_NW"
+   },
+   "_meta": {
+    "title": "px:out:idle:NW"
+   }
+  },
+  "536": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     6
+    ],
+    "filename_prefix": "px_blob_idle_W"
+   },
+   "_meta": {
+    "title": "px:out:idle:W"
+   }
+  },
+  "537": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "510",
+     7
+    ],
+    "filename_prefix": "px_blob_idle_SW"
+   },
+   "_meta": {
+    "title": "px:out:idle:SW"
+   }
+  },
+  "520": {
+   "class_type": "PxBlobWarp",
+   "inputs": {
+    "fitted": [
+     "500",
+     0
+    ],
+    "clip": "hop"
+   }
+  },
+  "540": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     0
+    ],
+    "filename_prefix": "px_blob_hop_S"
+   },
+   "_meta": {
+    "title": "px:out:hop:S"
+   }
+  },
+  "541": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     1
+    ],
+    "filename_prefix": "px_blob_hop_SE"
+   },
+   "_meta": {
+    "title": "px:out:hop:SE"
+   }
+  },
+  "542": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     2
+    ],
+    "filename_prefix": "px_blob_hop_E"
+   },
+   "_meta": {
+    "title": "px:out:hop:E"
+   }
+  },
+  "543": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     3
+    ],
+    "filename_prefix": "px_blob_hop_NE"
+   },
+   "_meta": {
+    "title": "px:out:hop:NE"
+   }
+  },
+  "544": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     4
+    ],
+    "filename_prefix": "px_blob_hop_N"
+   },
+   "_meta": {
+    "title": "px:out:hop:N"
+   }
+  },
+  "545": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     5
+    ],
+    "filename_prefix": "px_blob_hop_NW"
+   },
+   "_meta": {
+    "title": "px:out:hop:NW"
+   }
+  },
+  "546": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     6
+    ],
+    "filename_prefix": "px_blob_hop_W"
+   },
+   "_meta": {
+    "title": "px:out:hop:W"
+   }
+  },
+  "547": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "520",
+     7
+    ],
+    "filename_prefix": "px_blob_hop_SW"
+   },
+   "_meta": {
+    "title": "px:out:hop:SW"
+   }
+  },
+  "905": {
+   "class_type": "PxSeed",
+   "_meta": {
+    "title": "px:seed"
+   },
+   "inputs": {
+    "seed": 2024
+   }
+  },
+  "906": {
+   "class_type": "PxText",
+   "_meta": {
+    "title": "style: back views"
+   },
+   "inputs": {
+    "text": "Seen from behind: paint the whole back in the same bright colours as the rest of the creature, no grey and no clay colour anywhere, even where there is no face."
+   }
+  },
+  "907": {
+   "class_type": "StringConcatenate",
+   "_meta": {
+    "title": "full prompt, back views"
+   },
+   "inputs": {
+    "string_a": [
+     "904",
+     0
+    ],
+    "string_b": [
+     "906",
+     0
+    ],
+    "delimiter": " "
+   }
+  }
+ }
+}

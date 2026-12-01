@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  e2e-windows:
+    name: Build and run E2E tests on Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build Tauri debug app
+        run: npm run build:debug
+
+      - name: Copy sidecar for debug run
+        run: npm run e2e:prepare
+
+      - name: Seed Pixeliate config to skip first-run setup
+        shell: pwsh
+        run: |
+          $dir = "$env:APPDATA\Pixeliate"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          @{
+            setup_complete = $true
+            torch_variant  = "cpu"
+            models_dir     = "$dir\models"
+            loras_dir      = "$dir\loras"
+            gpu_limit_pct  = 100
+          } | ConvertTo-Json | Set-Content "$dir\config.json"
+          Write-Host "Seeded config at $dir\config.json"
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+        continue-on-error: true
+        env:
+          CI: true
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore
+
+  community-workflows:
+    name: Check the community workflow gallery
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate every entry (same rules as the app's import)
+        run: python tools/community_workflows.py check --strict
+      - name: The index is up to date
+        run: |
+          python tools/community_workflows.py index
+          git diff --exit-code community-workflows/index.json community-workflows/INDEX.md
+
+  standalone:
+    name: Standalone clone check (no research tree, no ComfyUI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: pip install pytest pillow numpy
+      - name: Copy pixeliate/ outside the checkout, run the job tests and node --check
+        run: python tools/clone_check.py
+      - name: No personal path, key or model file in the tree
+        run: python tools/export_public.py --scan-only
+
+  # Experimental (Linux and macOS are untested): NOT in REQUIRED_CHECKS of tools/setup_github.py.
+  # No bundling and no e2e here (the e2e drives WebView2 over CDP, Windows only); the Python list is the one of
+  # docs/RELEASING.md section 3, run on that system (no GPU needed).
+  build-linux:
+    name: Linux build and job tests (experimental)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Linux packages for Tauri (WebKitGTK)
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm ci
+      - run: npm run build
+      - name: Rust build (no bundling)
+        working-directory: src-tauri
+        run: cargo build
+      - name: Job tests (docs/RELEASING.md section 3)
+        run: |
+          pip install pytest pillow numpy
+          python -m pytest -q test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_build_runtime.py test/test_cross_platform.py
+
+  build-macos:
+    name: macOS build and job tests (experimental)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - name: Rust build (no bundling)
+        working-directory: src-tauri
+        run: cargo build
+      - name: Job tests (docs/RELEASING.md section 3)
+        run: |
+          pip install pytest pillow numpy
+          python -m pytest -q test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_build_runtime.py test/test_cross_platform.py

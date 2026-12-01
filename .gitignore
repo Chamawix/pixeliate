@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+src-tauri/target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+server_logs.txt
+
+# Tauri generated code
+src-tauri/gen/
+
+# Models / LoRAs (too large for git)
+models/
+loras/
+*.safetensors
+*.ckpt
+*.bin
+
+# Build artifacts
+build/
+*.spec.bak
+
+# Cache
+cache/
+.pixial/
+.vite/
+
+# Test outputs
+test/feature_outputs/
+test/multiview_output/
+test/quality_outputs/
+test/screenshot.png
+
+# Playwright E2E artifacts
+test-results/
+
+# Temp screenshots
+temp/*.png
+
+# Local work, never published
+temp/
+test-results/
+.pytest_cache/
+pixeliate_jobs/
+public_assets
+src-tauri/target/
+
+# Python built for the installer (tools/build_runtime.py)
+src-tauri/runtime/*
+!src-tauri/runtime/README.md

@@ -1,0 +1,161 @@
+{
+ "name": "column_two_long_limbs_a",
+ "description": "Column, two long limbs body plan, variant a: primitives only, proportions from the reference statistics (shapes/stats.json).",
+ "plan": "column_two_long_limbs",
+ "shape_id": null,
+ "shape_label": "Column, two long limbs",
+ "locomotion": "biped",
+ "height_px128": 80.0,
+ "max_width_px128": 120.0,
+ "facing": "E",
+ "anchor": "bbox",
+ "ground_contact": [
+  "foot"
+ ],
+ "bones": [
+  {
+   "name": "pelvis",
+   "at": [
+    0.0,
+    0.45,
+    0.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.114,
+      0.07,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.42,
+   "region": "torso",
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.12,
+     "r1": 0.134,
+     "kz": 0.8
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "head",
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.12,
+      0.12,
+      0.114
+     ],
+     "off": [
+      0.0,
+      -0.14,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thigh",
+   "parent": "pelvis",
+   "offset": [
+    0.0,
+    0.0,
+    0.11
+   ],
+   "dir": [
+    0.02,
+    1.0,
+    0.0
+   ],
+   "len": 0.275,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.05,
+     "r1": 0.043
+    }
+   ]
+  },
+  {
+   "name": "shin",
+   "parent": "thigh",
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 0.275,
+   "region": "leg",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "capsule",
+     "r0": 0.043,
+     "r1": 0.035
+    }
+   ]
+  },
+  {
+   "name": "foot",
+   "parent": "shin",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 0.0,
+   "region": "foot",
+   "mirror": true,
+   "prims": [
+    {
+     "t": "ellipsoid",
+     "r": [
+      0.12,
+      0.045,
+      0.075
+     ],
+     "off": [
+      0.05,
+      0.02,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "origin_px128": [
+  64,
+  117
+ ]
+}
