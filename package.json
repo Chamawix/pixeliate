@@ -29,9 +29,9 @@
     "@tauri-apps/api": "^2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.65.1",
     "@tauri-apps/cli": "^2",
-    "chromedriver": "^150.0.1",
+    "chromedriver": "^150.0.4",
     "vite": "^6"
   }
 }
