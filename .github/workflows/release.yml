@@ -58,12 +58,12 @@ jobs:
             bundles: appimage,deb
             sha256: 6774c7f49ee21c1723f7ac91961a5bf9f3ee3ae6e4d82ff58bd358958b546461
             files: src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb
-          - os: macos-14
+          - os: macos-15
             target: macos-arm64
             bundles: app,dmg
             sha256: 431b99a9c2cdd37ad9b06e425be0e520d2dbce0552abe454257abef592fe3634
             files: src-tauri/target/release/bundle/dmg/*.dmg
-          - os: macos-13
+          - os: macos-15-intel
             target: macos-x86_64
             bundles: app,dmg
             sha256: ccce24cfd3f56f62561d2c9480fcc567ca3a9bac68450cd73e11aeb631befa1f

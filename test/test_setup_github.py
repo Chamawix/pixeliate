@@ -91,3 +91,12 @@ def test_every_github_yaml_file_parses():
     assert files
     for path in files:
         yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def test_runner_labels_are_current():
+    """GitHub cancels a job at once (no runner) when its image is retired: macos-13 and macos-14 were, in 2026."""
+    retired = ("macos-12", "macos-13", "macos-14", "ubuntu-20.04", "windows-2019")
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        for label in retired:
+            assert re.search(r"\b%s\b" % re.escape(label), text) is None, "%s uses %s" % (path.name, label)
