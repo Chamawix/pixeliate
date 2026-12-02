@@ -26,11 +26,11 @@
     "test:e2e:ci": "npm run build:debug && npm run test:e2e"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
-    "@tauri-apps/cli": "^2",
+    "@tauri-apps/cli": "^2.13.0",
     "chromedriver": "^150.0.1",
     "vite": "^6"
   }
