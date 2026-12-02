@@ -46,7 +46,7 @@ GITHUB_DEFAULT_LABELS = {"bug", "documentation", "duplicate", "enhancement", "go
 
 MILESTONES = [
     ("v0.1 public alpha", "Editor + Create tab; a sentence gives an animated monster on 6 GB; a video workflow; "
-                          "everything is a replaceable ComfyUI workflow; Windows installer."),
+                          "everything is a replaceable ComfyUI workflow; installers for Windows (tested), Linux and macOS (experimental)."),
     ("v0.2 characters", "Characters in 8 directions with walk and idle, retouches propagated, measured quality."),
     ("v0.3 community", "Models installed per hardware tier, optional cloud workflows, a specialised model."),
 ]

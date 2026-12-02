@@ -292,3 +292,13 @@ def test_aggregator_output_has_no_user_login(tmp_path):
 def test_aggregator_with_no_report_says_so(tmp_path):
     text = install_reports.render(install_reports.analyse([]))
     assert "No report yet." in text
+
+
+def test_aggregator_table_is_well_formed():
+    """Every line of the table has the same number of cells, and no empty cell (GitHub drops a malformed table)."""
+    text = install_reports.render(install_reports.analyse(_fixture_issues()))
+    rows = [line for line in text.splitlines() if line.startswith("|")]
+    assert len(rows) >= 3
+    widths = {line.count("|") for line in rows}
+    assert len(widths) == 1, rows[:2]
+    assert all("||" not in line for line in rows), rows[:2]

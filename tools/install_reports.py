@@ -112,7 +112,7 @@ def render(result: dict) -> str:
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     head = ["| OS | Graphics card | VRAM (GB) | Reports | %s | Latest Pixeliate |"
             % " | ".join(OUTCOMES + [NOT_GIVEN]),
-            "|---|---|---|---:|%s|---|" % ("---:|" * (len(OUTCOMES) + 1))]
+            "|---|---|---|---:|%s---|" % ("---:|" * (len(OUTCOMES) + 1))]
     body = []
     for row in rows:
         counts = [str(row["outcomes"][o]) for o in OUTCOMES + [NOT_GIVEN]]
