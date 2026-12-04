@@ -423,28 +423,32 @@ fn get_sidecar_command(app: &tauri::AppHandle, config: Option<&AppConfig>) -> Op
     }
 
     // Try to find a Python executable:
-    // 1. Bundled Python (next to the app exe in production)
-    // 2. Venv Python (dev mode)
+    // 1. Bundled runtime (resource folder/runtime/python.exe, then next to the app exe)
+    // 2. Dev venv (debug builds only: a released installer must use its own runtime)
     // 3. System Python
     // Per OS (2026-12-01): python.exe on Windows, python3 on Linux and macOS (system fallback), the venv's
     // Scripts/python.exe or bin/python.
     let os = pipeline::host_os();
     let system_name = pipeline::system_python_name(os);
-    let candidates = [
-        // Production: Python bundled next to the app
-        std::env::current_exe()
-            .ok()
-            .and_then(|exe| exe.parent().map(|p| p.join(system_name)))
-            .unwrap_or_default(),
-        // Dev: venv Python
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .and_then(|p| p.parent())
-            .map(|p| p.join(".pixial").join("build312").join(pipeline::venv_python_rel(os)))
-            .unwrap_or_default(),
-        // System Python
-        std::path::PathBuf::from(system_name),
-    ];
+    let resource_dir = app.path().resource_dir().ok();
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    for base in [resource_dir.as_deref()].into_iter().flatten() {
+        candidates.push(base.join(pipeline::runtime_interpreter(os)));
+    }
+    if let Some(exe) = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|p| p.to_path_buf())) {
+        candidates.push(exe.join(pipeline::runtime_interpreter(os)));
+        candidates.push(exe.join(system_name));      // older Windows layout: python.exe next to the app
+    }
+    if cfg!(debug_assertions) {
+        candidates.push(
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .parent()
+                .and_then(|p| p.parent())
+                .map(|p| p.join(".pixial").join("build312").join(pipeline::venv_python_rel(os)))
+                .unwrap_or_default(),
+        );
+    }
+    candidates.push(std::path::PathBuf::from(system_name));
 
     for python in &candidates {
         if python.exists() || python.to_str() == Some(system_name) {

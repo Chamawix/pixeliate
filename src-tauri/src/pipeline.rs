@@ -576,11 +576,15 @@ pub(crate) fn pick_python(candidates: &[PathBuf], system_name: &str) -> Option<P
 /// lives in the checkout has to win in dev: the bundled copy sits in <target>/debug/jobs/ and
 /// would not find the assets/ folder next to it.
 fn resolve_run_job(app: &AppHandle) -> Result<PathBuf, String> {
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("jobs")
-        .join("run_job.py");
-    if dev.exists() {
-        return Ok(dev);
+    // Only a dev build prefers the checkout: a released installer must run its own bundled runner, even on the
+    // machine that built it (found 2026-12-04: the installed 0.1.0 ran the source-tree run_job.py).
+    if cfg!(debug_assertions) {
+        let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("jobs")
+            .join("run_job.py");
+        if dev.exists() {
+            return Ok(dev);
+        }
     }
     let bundled = app
         .path()
@@ -590,8 +594,8 @@ fn resolve_run_job(app: &AppHandle) -> Result<PathBuf, String> {
     match bundled {
         Some(path) => Ok(path),
         None => Err(format!(
-            "run_job.py not found (looked at {})",
-            dev.to_string_lossy()
+            "run_job.py not found (looked at {:?})",
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("jobs").join("run_job.py")
         )),
     }
 }

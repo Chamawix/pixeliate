@@ -99,7 +99,7 @@ def test_propagate_rejects_non_blob(tmp_path):
     Image.new("RGBA", (128, 128)).save(buf, "PNG")
     r, _ = run("propagate_master", {"job_dir": g["out_dir"], "direction": "S",
                                     "edited_png_b64": base64.b64encode(buf.getvalue()).decode()}, tmp_path)
-    assert r["status"] == "error" and "blob" in r["message"]
+    assert r["status"] == "error" and "krea_fit" in r["message"]   # "chaîne de monstre" since the rig too
 
 
 @pytest.mark.parametrize("job,params", [
@@ -123,3 +123,13 @@ def test_capabilities_autonome(tmp_path):
     assert r["research"] is False and r["research_dir"] is None
     assert r["comfy"] is None
     assert r["gallery"] >= 1
+
+
+def test_a_pixelized_creature_engine_gives_128_px_sprites_in_fake_mode(tmp_path):
+    """The blob and the rig are pixelized (they send 128 px sprites): the fake painting must be 128 px too,
+    otherwise _sprites_as_they_are refuses it (found on the installed 0.1.0 build)."""
+    r, _ = run("run_archetype", {"engine": "px_blob_creature", "description": "a small fire slime",
+                                 "seed": 1, "body": "blob"}, tmp_path, env_extra={"PIXELIATE_RESEARCH_DIR": NO_RESEARCH})
+    assert r["status"] == "ok", r
+    im = sprite(r["clips"][0]["path"])
+    assert im.size == (128, 128)

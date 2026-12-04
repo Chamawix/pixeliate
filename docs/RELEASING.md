@@ -63,10 +63,14 @@ installers to one draft release. Linux and macOS builds are unsigned and marked 
 
 ## 3. Before tagging
 
-- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py test/test_export_update.py`
+- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py test/test_export_update.py test/test_px3d_rig.py test/test_shape_words.py test/test_compare_rig_video.py`
 - [ ] `python tools/clone_check.py` and `python tools/community_workflows.py check --strict`
-- [ ] `npm run build:debug && npm run test:e2e`
+- [ ] `npm run build:debug && npm run test:e2e` (the legacy torch tile tests generate on the GPU: the card must be
+      free; `npm run test:e2e:legacy` runs only them)
 - [ ] `cargo test --lib` in `src-tauri/`
+      Known local flake: the three legacy tile tests can fail only at the end of a full run (they pass alone):
+      the torch sidecar has lost its CUDA state after the earlier real generations. Restart the app and run
+      `npm run test:e2e:legacy`. CI, which has no GPU, is the reference.
 - [ ] NOTICE: re-run `cargo metadata` and check the npm lock file for new licences
 - [ ] `python tools/bump_version.py X.Y.Z` (sets the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, opens the section in `CHANGELOG.md`), then move the "Unreleased" notes under it
 - [ ] `git tag vX.Y.Z && git push --tags`: `.github/workflows/release.yml` builds the installers (Windows, Linux, macOS) and attaches them to one DRAFT release; you read it and publish it

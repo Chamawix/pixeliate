@@ -592,11 +592,16 @@ def test_pixelize_sans_le_drapeau_requantifie(tmp_path, monkeypatch):
     assert len(colours) <= gen_jobs.COLOURS
 
 
+# Les paquets dont les sorties sont deja des sprites : le blob (lot B) et le workflow creature generique (lot C,
+# meme chaine de Deformer, meme une palette par clip). Les autres moteurs ne sont pas pixelises.
+PIXELIZED_PACKAGES = {"px_blob_creature", "px_creature_rig"}
+
+
 def test_moteur_blob_marque_pixelized_et_pas_les_autres():
     blob = engines.get_engine("px_blob_creature")
     assert blob["pixelized"] is True
     for engine in engines.builtin_engines():
-        if engine["id"] != "px_blob_creature":
+        if engine["id"] not in PIXELIZED_PACKAGES:
             assert engine.get("pixelized") is False, engine["id"]
 
 
@@ -735,7 +740,7 @@ def test_seul_le_blob_est_pixelized():
     for path in sorted((JOBS_DIR / "workflows").glob("*.pxwf.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         meta = data.get("pixeliate") if isinstance(data.get("pixeliate"), dict) else {}
-        if path.name.startswith("px_blob_creature"):
+        if path.name.split(".")[0] in PIXELIZED_PACKAGES:
             assert meta.get("pixelized") is True
         else:
             assert meta.get("pixelized") in (None, False), path.name
