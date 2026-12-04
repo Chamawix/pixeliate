@@ -593,6 +593,162 @@ class PxBlobWarp:
                      for i in range(len(PX3D_DIRS8)))
 
 
+# ---------------------------------------------------------------- workflow creature generique (forme, 2026-12-02)
+# Les quatre noeuds prennent une forme (shape = un dossier de assets/guides avec spec.json) : le corps, la
+# geometrie, le recalage et la deformation sont les memes que le blob, sur le squelette de la forme (CPU).
+RIG_SHAPE_DEFAULT = "quadruped_stocky_small"
+PX3D_RIG_CLIPS = ["idle", "move"]              # move = le clip de deplacement de la locomotion de la forme
+
+
+def _shape_text(shape):
+    """Le nom de la forme (un noeud PxText lie donne une liste ou une chaine) ; vide -> la passerelle dit quoi faire."""
+    return str(_first(shape, "") or "").strip()
+
+
+class PxRigBody:
+    """Pixeliate · Corps (forme) : le squelette de la forme, ses rendus gris de repos, un par vue Krea2."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "shape": ("STRING", {"default": RIG_SHAPE_DEFAULT, "multiline": False}),
+            },
+            "optional": {
+                "guide": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("key",)
+    FUNCTION = "body"
+    OUTPUT_NODE = False
+    CATEGORY = "Pixeliate"
+    DESCRIPTION = ("Corps (forme) : le squelette de la forme (assets/guides/<forme>/spec.json) rendu au repos, "
+                   "un rendu gris par vue (S, SE, SW, W, N, NE, NW) pour Krea2. CPU, sans GPU ; l'entree guide n'est "
+                   "pas utilisee.")
+
+    def body(self, shape=RIG_SHAPE_DEFAULT, guide=None):
+        px3d = _px3d_or_raise("Pixeliate · Corps (forme)")
+        name = _shape_text(shape)
+        inputs = {"guide": _batch_u8(guide)} if guide is not None else {}
+        _run, frames = px3d.run_node("Pixeliate · Corps (forme)", "rig_corps", inputs,
+                                     steps=lambda run, py, node: px3d.rig_body_steps(run, py, node, name))
+        return (_to_image_tensor(_stack(frames)),)
+
+
+class PxRigGeometry:
+    """Pixeliate · Geometrie (forme) : les flux idle et move de la forme (correspondances 3D), une fois ; l'image passe."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "key": ("IMAGE",),
+                "shape": ("STRING", {"default": RIG_SHAPE_DEFAULT, "multiline": False}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("key",)
+    FUNCTION = "geometry"
+    OUTPUT_NODE = False
+    CATEGORY = "Pixeliate"
+    DESCRIPTION = ("Geometrie (forme) : calcule une fois les flux idle et move de la forme (CPU, quelques minutes "
+                   "par clip, puis le cache sert). Les images passent sans changement. N'utilise PAS le GPU.")
+
+    def geometry(self, key, shape=RIG_SHAPE_DEFAULT):
+        px3d = _px3d_or_raise("Pixeliate · Géométrie (forme)")
+        name = _shape_text(shape)
+        px3d.run_node("Pixeliate · Géométrie (forme)", "rig_geometrie", {"key": _batch_u8(key)},
+                      steps=lambda run, py, node: px3d.rig_flow_steps(run, py, node, name), need_out=False)
+        return (key,)
+
+
+class PxRigFit:
+    """Pixeliate · Recaler (forme) : 7 peintures Krea2 recalees sur la silhouette de la forme, 8 vues RGBA."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "images": ("IMAGE",),
+                "shape": ("STRING", {"default": RIG_SHAPE_DEFAULT, "multiline": False}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("fitted",)
+    FUNCTION = "fit"
+    OUTPUT_NODE = False
+    CATEGORY = "Pixeliate"
+    DESCRIPTION = ("Recaler (forme, CPU) : les 7 peintures posées sur la silhouette de la forme ; E = miroir de W. "
+                   "Sortie : 8 images RGBA 512 px, ordre S, SE, E, NE, N, NW, W, SW. N'utilise PAS le GPU.")
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        """Toujours rejouer : les fichiers du job (krea_fit) sont écrits à chaque run."""
+        return float("NaN")
+
+    def fit(self, images, shape=RIG_SHAPE_DEFAULT):
+        px3d = _px3d_or_raise("Pixeliate · Recaler (forme)")
+        name = _shape_text(shape)
+        _run, frames = px3d.run_node("Pixeliate · Recaler (forme)", "rig_recale", {"krea": _batch_u8(images)},
+                                     steps=lambda run, py, node: px3d.rig_fit_steps(run, py, node, name),
+                                     alpha=True)
+        if len(frames) != len(PX3D_DIRS8):
+            raise RuntimeError("Pixeliate · Recaler (forme) : 8 vues attendues, reçu %d" % len(frames))
+        return (_to_image_tensor(_stack(frames)),)
+
+
+class PxRigWarp:
+    """Pixeliate · Déformer (forme) : 8 vues recalees -> un clip (idle ou move) : 8 directions x 16 images, 128 px."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "fitted": ("IMAGE",),
+                "shape": ("STRING", {"default": RIG_SHAPE_DEFAULT, "multiline": False}),
+                "clip": (PX3D_RIG_CLIPS, {"default": "idle"}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",) * 8
+    RETURN_NAMES = PX3D_DIRS8
+    FUNCTION = "warp"
+    OUTPUT_NODE = False
+    CATEGORY = "Pixeliate"
+    DESCRIPTION = ("Déformer (forme, CPU) : suit la peinture sur les 16 images du clip (idle, ou le clip de "
+                   "déplacement de la forme), puis sprites 128 px à UNE palette pour le clip. Sortie : 8 lots de 16 "
+                   "images, S, SE, E, NE, N, NW, W, SW. N'utilise PAS le GPU. Le cache de la forme doit exister "
+                   "(nœud Géométrie (forme)).")
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        """Toujours rejouer : les sprites du clip sont écrits dans le dossier du job à chaque run."""
+        return float("NaN")
+
+    def warp(self, fitted, shape=RIG_SHAPE_DEFAULT, clip="idle"):
+        px3d = _px3d_or_raise("Pixeliate · Déformer (forme)")
+        name = _shape_text(shape)
+        clip = str(_first(clip, "idle") or "idle")
+        if clip not in PX3D_RIG_CLIPS:
+            raise RuntimeError("Pixeliate · Déformer (forme) : clip inconnu : %s" % clip)
+
+        def steps(run, py, node):
+            px3d.rig_warp_steps(run, py, node, name, clip)
+
+        _run, frames = px3d.run_node("Pixeliate · Déformer (forme)", "rig_deforme", {"fit": _batch_u8(fitted)},
+                                     steps=steps, alpha=True)
+        per_dir = px3d.FRAMES
+        if len(frames) != len(PX3D_DIRS8) * per_dir:
+            raise RuntimeError("Pixeliate · Déformer (forme) : %d images attendues, reçu %d"
+                               % (len(PX3D_DIRS8) * per_dir, len(frames)))
+        return tuple(_to_image_tensor(_stack(frames[i * per_dir:(i + 1) * per_dir]))
+                     for i in range(len(PX3D_DIRS8)))
+
+
 class PxText:
     """Pixeliate · Texte (partage) : un texte que plusieurs noeuds reprennent (prompt des 7 vues Krea2)."""
 
@@ -686,6 +842,10 @@ NODE_CLASS_MAPPINGS = {
     "PxSplitMirror": PxSplitMirror,
     "PxBlobFit": PxBlobFit,
     "PxBlobWarp": PxBlobWarp,
+    "PxRigBody": PxRigBody,
+    "PxRigGeometry": PxRigGeometry,
+    "PxRigFit": PxRigFit,
+    "PxRigWarp": PxRigWarp,
     "PxText": PxText,
     "PxSeed": PxSeed,
     "PxKeyBackground": PxKeyBackground,
@@ -699,6 +859,10 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "PxSplitMirror": "Pixeliate · Découper / miroir",
     "PxBlobFit": "Pixeliate · Recaler",
     "PxBlobWarp": "Pixeliate · Déformer",
+    "PxRigBody": "Pixeliate · Corps (forme)",
+    "PxRigGeometry": "Pixeliate · Géométrie (forme)",
+    "PxRigFit": "Pixeliate · Recaler (forme)",
+    "PxRigWarp": "Pixeliate · Déformer (forme)",
     "PxText": "Pixeliate · Texte (partagé)",
     "PxSeed": "Pixeliate · Graine (partagée)",
     "PxKeyBackground": "Pixeliate · Fond (retouche)",

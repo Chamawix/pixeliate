@@ -52,6 +52,7 @@ import comfy_live  # noqa: E402  (le runner ComfyUI en direct : apercus + questi
 import comfy_locate  # noqa: E402  (ou est ComfyUI)
 import px_paths  # noqa: E402  (ou sont les choses : app, arbre de recherche, sorties)
 import px3d_bridge  # noqa: E402  (la passerelle des noeuds blob : le dossier du job, lot B)
+import shape_words  # noqa: E402  (la forme du corps d'apres la demande, workflow creature generique)
 FAKE = os.environ.get("PIXELIATE_FAKE_GPU_JOBS") == "1"
 SPRITE = 128
 FIG_H = 112                      # figure height inside the 128 canvas (style: ~100 px body on 128)
@@ -930,7 +931,7 @@ def job_propagate_master(job, params):
     if d not in DIRS8:
         raise JobError("direction invalide : %r" % d)
     if not (job_dir / "krea_fit" / d / "f_00.png").is_file():
-        raise JobError("ce calque ne vient pas d'une chaîne blob (pas d'image maître krea_fit/%s)" % d)
+        raise JobError("ce calque ne vient pas d'une chaîne de monstre (pas d'image maître krea_fit/%s)" % d)
     edited = Image.open(io.BytesIO(base64.b64decode(params.get("edited_png_b64") or ""))).convert("RGBA")
     orig = Image.open(job_dir / "idle" / "sprites" / d / "sprite_00.png").convert("RGBA")
     if edited.size != orig.size:
@@ -943,7 +944,22 @@ def job_propagate_master(job, params):
     backup = job_dir / ("_avant_propagation_%s" % time.strftime("%H%M%S"))
     backup.mkdir()
     shutil.copytree(job_dir / "krea_fit", backup / "krea_fit")
-    for clip in ("idle", "hop"):
+    # a rigged shape job (px_creature_rig) keeps its shape in job.json: its flows are in the rig cache, its clips
+    # are idle + move, and the painting was made on the REST pose (krea_warp --key-renders)
+    try:
+        meta = json.loads((job_dir / "job.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    shape = str(((meta.get("params") or {}).get("shape") or "")).strip()
+    if shape:
+        rig = px3d_bridge._rig_dir(shape)
+        flows = {slot: rig / ("flow_" + slot) for slot in px3d_bridge.RIG_SLOTS}
+        key_extra = ["--key-renders", str(rig / "key_rest" / "renders")]
+    else:
+        cache = px_paths.jobs_out_dir() / "_blob_cache"
+        flows = {clip: cache / ("flow_" + clip) for clip in ("idle", "hop")}
+        key_extra = []
+    for clip in flows:
         if (job_dir / clip / "sprites").is_dir():
             shutil.copytree(job_dir / clip / "sprites", backup / clip / "sprites")
     key = Image.open(key_p).convert("RGBA")
@@ -958,16 +974,15 @@ def job_propagate_master(job, params):
             k[ky:ky + f, kx:kx + f] = ea[y, x]
     Image.fromarray(k.astype(np.uint8), "RGBA").save(key_p)
     job.log("%d pixels retouchés reportés sur l'image maître %s (décalage %d,%d)" % (len(ys), d, dx, dy))
-    cache = px_paths.jobs_out_dir() / "_blob_cache"
     views = [p.name for p in (job_dir / "krea_fit").iterdir() if p.is_dir()]
     clips = []
-    for i, clip in enumerate(("idle", "hop")):
-        fd = cache / ("flow_" + clip)
+    for i, (clip, fd) in enumerate(flows.items()):
         if not fd.is_dir():
             continue
         job.progress("Clip %s : la retouche suit le mouvement (direction %s)" % (clip, d), stage="warp", pct=20 + 40 * i)
         _idol(job, [str(TRIPO / "krea_warp.py"), str(fd / "flow"), str(job_dir / "krea_fit"), str(fd / "renders"),
-                    str(job_dir / clip / "warp"), "--key", "0", "--views", d, "--no-shift", "--key-alpha"], job_dir)
+                    str(job_dir / clip / "warp"), "--key", "0", "--views", d, "--no-shift", "--key-alpha"] + key_extra,
+              job_dir)
         _idol(job, [str(TRIPO / "hybrid_sprites.py"), str(fd / "renders"), str(job_dir / clip / "warp"), str(job_dir / clip),
                     "--krea", ",".join(views), "--no-align", "--name", clip, "--gate", "99"], job_dir)
         clips.append({"clip": clip, "path": rel(job_dir / clip / "sprites")})
@@ -1014,7 +1029,9 @@ def _fake_clips(archetype, clip, start, frames):
     if archetype == "views":
         return {"views": {d: [painted] for d in VIEW_DIRS}}
     if archetype == "creature":
-        return {"idle": {d: [painted] * max(1, frames) for d in ("S", "E")}}
+        # a creature engine is pixelized (the blob and the rig send their own 128 px sprites): the fake must too
+        sprite = painted.resize((SPRITE, SPRITE), Image.LANCZOS)
+        return {"idle": {d: [sprite] * max(1, frames) for d in ("S", "E")}}
     return {clip: {"S": [painted]}}
 
 
@@ -1203,6 +1220,20 @@ def with_element(description, element):
     return "%s: %s" % (base, look)
 
 
+def _fill_shape_from_request(job, engine, given, description):
+    """Un moteur qui declare le parametre « shape » (workflow creature generique) : sans forme explicite, la forme
+    vient de la demande (shape_words.infer_shape). Sans mot de forme, le defaut du parametre sert. Ecrit dans given."""
+    spec = next((s for s in engine.get("params") or [] if s.get("id") == "shape"), None)
+    if spec is None or str(given.get("shape") or "").strip():
+        return
+    inferred = shape_words.infer_shape(description)
+    if inferred is None:
+        job.log("forme du corps : aucun nom de forme dans la demande, le défaut sert (%s)" % spec.get("default"))
+        return
+    given["shape"] = inferred
+    job.log("forme du corps d'après la demande : %s" % inferred)
+
+
 def job_run_archetype(job, params):
     """Lance un moteur quel que soit son archetype (standard v2).
 
@@ -1220,12 +1251,14 @@ def job_run_archetype(job, params):
     archetype = engine.get("archetype") or "image"
     if engine.get("status") == "missing":
         job.log("moteur %s : modele(s) manquant(s) (%s)" % (engine["id"], ", ".join(engine.get("missing") or [])))
+    given = dict(_params_dict(params.get("params")))
+    description = (params.get("description") or params.get("prompt") or "").strip()
+    _fill_shape_from_request(job, engine, given, description)
     try:
-        values = engines.check_param_values(engine, _params_dict(params.get("params")))
+        values = engines.check_param_values(engine, given)
     except engines.EngineError as exc:
         raise JobError(str(exc))
 
-    description = (params.get("description") or params.get("prompt") or "").strip()
     if archetype in ("creature", "views"):
         description = with_element(description, params.get("element"))
     seed = int(params.get("seed") or 2024)

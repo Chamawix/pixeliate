@@ -19,7 +19,8 @@ static camera", seed 2024, start picture = a pixel art slime. The preview shows 
 This validates that video animation is possible on a small card, not that it is good. The raw video redraws the
 figure instead of deforming it: the pixel style gets soft, and after about two thirds of the clip the background bleeds
 into the figure. Pixeliate erases stray pixels and cuts the clip where the figure drifts, so about 27 frames remain.
-For monsters, the rig-based creature workflows are cleaner.
+For monsters, the rig-based creature workflows are cleaner: the measured comparison (noise, loop, drift, time) is in
+[docs/rig-vs-video.md](../../../docs/rig-vs-video.md).
 
 ## Output
 

@@ -6,7 +6,8 @@ import {
   aiGenerate,
 } from '../helpers';
 
-// E2E tests for seamless tile generation.
+// E2E tests for seamless tile generation. LEGACY torch sidecar: real generation on the GPU (a few minutes), so
+// locally the card must be free; `npm run test:e2e:legacy` runs only this file.
 //
 // The seamless tile feature has two parts:
 // 1. Circular padding during SD generation (helps the model produce tileable output)

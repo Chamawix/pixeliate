@@ -199,3 +199,16 @@ workflow lance depuis ComfyUI), les noeuds gardent leurs fichiers dans leur run.
 `run_archetype` copie ses sprites tels quels (une seule palette, celle de
 Deformer) au lieu de les repixeliser.
 
+## Chaine creature generique : une forme de corps (2026-12-02)
+
+Quatre noeuds pour le workflow `px_creature_rig` : le corps, la geometrie, le recalage et la deformation
+prennent une `shape` (un dossier de `assets/guides/` avec `spec.json`). Tous CPU, sans GPU :
+
+| Noeud | Entrees | Sorties | Ce qu'il fait |
+|---|---|---|---|
+| **Pixeliate · Corps (forme)** `PxRigBody` | `shape` STRING, `guide` IMAGE (facultatif, non utilise) | `key` IMAGE, 7 images | Squelette de la forme rendu au repos (rig_clay, clay_color), un rendu gris par vue, prepare pour Krea2. |
+| **Pixeliate · Géométrie (forme)** `PxRigGeometry` | `key` IMAGE, `shape` STRING | `key` IMAGE (la meme) | Flux des deux clips (idle, puis le clip de deplacement de la forme), calcules une fois puis en cache. L'image passe. |
+| **Pixeliate · Recaler (forme)** `PxRigFit` | `images` IMAGE (les 7 vues peintes), `shape` STRING | `fitted` IMAGE, 8 images RGBA 512 px (S, SE, E, NE, N, NW, W, SW) | krea_fit sur les rendus de repos de la forme ; E en miroir de W. |
+| **Pixeliate · Déformer (forme)** `PxRigWarp` | `fitted` IMAGE, `shape` STRING, `clip` : `idle` ou `move` | 8 sorties IMAGE, 16 images chacune, 128 px RGBA | krea_warp puis hybrid_sprites pour le clip choisi. |
+
+`move` est le clip de deplacement de la locomotion de la forme (marche, glissement, vol, nage, saut).

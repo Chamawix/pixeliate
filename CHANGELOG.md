@@ -6,6 +6,8 @@ changes: they are always listed.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 - Pixel art editor: drawing tools, selections, layers, frames and tags, palettes, onion skin, tile preview.
 - Create tab: chat, plan card, job queue, night queue, partial results as they arrive, Simple and Advanced modes.
@@ -30,7 +32,9 @@ changes: they are always listed.
   (measured: 73 to 98 minutes on a 6 GB card, 5.9 GB VRAM peak).
 - One shared seed for all seven painted views, and a "no grey" sentence for the three back views (Krea2 copied the grey clay there).
 - The element picked in the chat (fire, water, ...) is spelled out in the prompt, so the views are painted in its colours.
+- Generic creature workflow: every body shape guide (quadruped, serpent, flyer, swimmer, multiped, biped, hopper) is rigged and animated (idle + a travel clip); the shape is picked from the request.
 
 ### Known limits
 - Alpha. Windows first. No automatic model installation: Pixeliate tells which models are missing.
 - The legacy torch tools (old AI panel, model manager) are hidden unless enabled in Preferences.
+
