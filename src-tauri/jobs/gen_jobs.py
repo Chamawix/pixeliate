@@ -173,6 +173,9 @@ def comfy_session(job, log_dir):
         if found is None:
             raise JobError(COMFY_NOT_FOUND)
         comfy_live.ensure_node_pack(log=job.log)
+        # la chaine 3D (py3d) tourne avec le Python de l'app (numpy, PIL, scipy), pas celui de ComfyUI
+        os.environ.setdefault("PIXELIATE_PX3D_PY", sys.executable)
+        comfy_live.write_pack_paths(python=sys.executable)
         job.progress("Démarrage du moteur de dessin (ComfyUI)", stage="engine")
         log = open(Path(log_dir) / "comfy.log", "a", encoding="utf-8")
         started = subprocess.Popen(_comfy_start_cmd(found),

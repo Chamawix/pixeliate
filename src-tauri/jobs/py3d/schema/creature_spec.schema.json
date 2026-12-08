@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "creature mannequin spec",
+ "description": "Skeleton graph of a creature. World axes: x forward (the creature faces +x = right in the E view), y DOWN, z towards the E camera (near/right side = +z). Lengths are free units u (1 u ~ one head height); the builder rescales the rest pose to height_px128.",
+ "type": "object",
+ "required": ["name", "locomotion", "height_px128", "bones"],
+ "properties": {
+  "name": {"type": "string", "pattern": "^[a-z0-9_]{1,40}$"},
+  "description": {"type": "string"},
+  "locomotion": {"enum": ["biped", "quadruped", "serpent", "swimmer", "flyer", "hopper", "blob", "multiped"]},
+  "floating": {"type": "boolean", "default": false, "description": "optional: no ground contact even for a walker (arms without legs); the bbox bottom is the reference line. Absent = false."},
+  "height_px128": {"type": "number", "minimum": 16, "maximum": 120, "description": "vertical extent of the rest pose on the 128 px sprite canvas"},
+  "max_width_px128": {"type": "number", "minimum": 24, "maximum": 126, "default": 120},
+  "facing": {"const": "E"},
+  "origin_px128": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "ground point on the 128 canvas, default [64, 117]"},
+  "anchor": {"enum": ["bbox", "origin"], "default": "bbox", "description": "bbox: the x centre of the rest pose bbox sits on origin x; origin: spec x = 0 sits on origin x"},
+  "ground_contact": {"type": "array", "items": {"type": "string"}, "description": "bone names (the far twin of a mirrored bone is included automatically); lowest point of their primitives = ground line; empty = the whole bbox bottom (swimmer / flyer)"},
+  "theme": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 255}, "minItems": 3, "maxItems": 3}, "description": "optional region name -> RGB, otherwise a neutral categorical palette"},
+  "bones": {"type": "array", "minItems": 1, "maxItems": 48, "items": {"$ref": "#/$defs/bone"}}
+ },
+ "$defs": {
+  "deg3": {"type": "array", "items": {"type": "number", "minimum": -360, "maximum": 360}, "minItems": 3, "maxItems": 3},
+  "vec3": {"type": "array", "items": {"type": "number", "minimum": -12, "maximum": 12}, "minItems": 3, "maxItems": 3},
+  "bone": {
+   "type": "object",
+   "required": ["name", "prims"],
+   "properties": {
+    "name": {"type": "string", "pattern": "^[a-z0-9_]{1,32}$"},
+    "parent": {"type": ["string", "null"], "description": "omit / null for the single root bone"},
+    "at": {"$ref": "#/$defs/vec3", "description": "root only: start position (u)"},
+    "offset": {"$ref": "#/$defs/vec3", "description": "start = parent end + offset (z is mirrored for the far twin)"},
+    "dir": {"$ref": "#/$defs/vec3", "description": "rest direction (normalised by the builder), y is DOWN: [0,1,0] points to the ground, [1,0,0] forward"},
+    "len": {"type": "number", "minimum": 0, "maximum": 8},
+    "region": {"type": "string", "pattern": "^[a-z0-9_]{1,32}$", "description": "colour region (default = bone name); several bones may share one region"},
+    "mirror": {"oneOf": [{"type": "boolean"}, {"type": "object", "properties": {"dx": {"type": "number"}, "dy": {"type": "number"}}, "additionalProperties": false}], "description": "creates the far twin far_<name> (z negated); the object form adds a dx / dy shift to the twin start (stride)"},
+    "rank": {"type": "number", "description": "drawing order of the region (higher wins ties at junctions); default = declaration order"},
+    "far_rank": {"type": "number"},
+    "limits": {"type": "object", "properties": {"rot": {"type": "array", "items": {"type": "number", "minimum": -180, "maximum": 180}, "minItems": 2, "maxItems": 2}}, "description": "joint limit: rotation range in degrees of the bone in the sagittal (x, y) plane relative to rest (informational, used by the gait generator later)"},
+    "prims": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/prim"}}
+   }
+  },
+  "prim": {
+   "oneOf": [
+    {"type": "object", "required": ["t"], "properties": {"t": {"const": "capsule"}, "t0": {"type": "number"}, "t1": {"type": "number"}, "r": {"type": "number", "minimum": 0.01, "maximum": 3}, "r0": {"type": "number", "minimum": 0.01, "maximum": 3}, "r1": {"type": "number", "minimum": 0.01, "maximum": 3}, "kz": {"type": "number", "minimum": 0.15, "maximum": 3}, "off": {"$ref": "#/$defs/vec3"}}, "additionalProperties": false},
+    {"type": "object", "required": ["t", "r"], "properties": {"t": {"const": "ellipsoid"}, "c": {"type": "number"}, "off": {"$ref": "#/$defs/vec3"}, "r": {"$ref": "#/$defs/vec3"}, "align": {"type": "boolean"}, "rot": {"$ref": "#/$defs/deg3"}}, "additionalProperties": false},
+    {"type": "object", "required": ["t", "h"], "properties": {"t": {"const": "box"}, "c": {"type": "number"}, "off": {"$ref": "#/$defs/vec3"}, "h": {"$ref": "#/$defs/vec3"}, "round": {"type": "number", "minimum": 0}, "align": {"type": "boolean"}, "rot": {"$ref": "#/$defs/deg3"}}, "additionalProperties": false},
+    {"type": "object", "required": ["t", "poly"], "properties": {"t": {"const": "pillow"}, "poly": {"type": "array", "minItems": 3, "maxItems": 16, "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}, "z": {"type": "number"}, "hz": {"type": "number", "minimum": 0.01, "maximum": 3}, "round": {"type": "number", "minimum": 0.01}, "hz_profile": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}}, "additionalProperties": false}
+   ]
+  }
+ }
+}

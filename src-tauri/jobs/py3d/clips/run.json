@@ -1,0 +1,107 @@
+{
+ "name": "run",
+ "frames": 16,
+ "loop": true,
+ "fps": 12,
+ "plant": true,
+ "mirror_phase": 0.5,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 40.0,
+    "shin": -14.0,
+    "foot": -5.0,
+    "upper_arm": -28.0,
+    "forearm": 90.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 28.0,
+    "shin": -2.0,
+    "foot": -20.0,
+    "upper_arm": -19.8,
+    "forearm": 88.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 5.0,
+    "shin": -8.0,
+    "foot": -6.0,
+    "upper_arm": 0.0,
+    "forearm": 86.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -38.0,
+    "shin": -10.0,
+    "foot": 0.0,
+    "upper_arm": 19.8,
+    "forearm": 85.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -25.0,
+    "shin": -90.0,
+    "foot": 0.0,
+    "upper_arm": 28.0,
+    "forearm": 80.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 0.0,
+    "shin": -100.0,
+    "foot": 10.0,
+    "upper_arm": 19.8,
+    "forearm": 84.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 22.0,
+    "shin": -75.0,
+    "foot": 30.0,
+    "upper_arm": 0.0,
+    "forearm": 88.0,
+    "torso": -10.0
+   }
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 38.0,
+    "shin": -35.0,
+    "foot": 10.0,
+    "upper_arm": -19.8,
+    "forearm": 90.0,
+    "torso": -10.0
+   }
+  }
+ ],
+ "note": "run cycle, 16 frames (same as walk), 8 keys, Catmull-Rom. Near leg: contact at t=0 (thigh +40), toe-off at t=0.375 (thigh -38), recovery with the max knee bend -100 at t=0.625; the far_ curves come from the same channels via mirror_phase 0.5, so the far leg is half a cycle ahead and the flight phases are t 0.375-0.5 and 0.875-1.0. Spine: torso -10 = 10 deg forward lean. Arms swing opposite to the legs (upper_arm -28*cos(2*pi*t)), elbow bent 80-90 deg (forearm 80-90). The 'foot' channel is the ankle (dorsiflexion). plant=true: the rig always puts the lowest ankle on the ground line, so the flight phase is read as the body bob + the high knee, not as both feet off the ground."
+}

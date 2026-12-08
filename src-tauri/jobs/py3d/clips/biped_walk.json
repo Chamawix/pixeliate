@@ -1,0 +1,348 @@
+{
+ "name": "walk",
+ "locomotion": "biped",
+ "frames": 16,
+ "loop": true,
+ "note": "make_locomotion_clips.py: biped.biped_walk",
+ "fps": 11,
+ "plant": true,
+ "mirror_phase": 0.5,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 28.0,
+    "shin": -5.04,
+    "foot": -19.52,
+    "arm": -18.0,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 0.0,
+    "tail2@y": -8.21,
+    "neck": 0.0,
+    "head": -2.0
+   },
+   "root": [
+    0.0,
+    -0.015,
+    0.0
+   ]
+  },
+  {
+   "t": 0.0625,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 26.33,
+    "shin": -11.41,
+    "foot": -12.68,
+    "arm": -16.63,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 3.06,
+    "tail2@y": -4.24,
+    "neck": 2.12,
+    "head": -1.41
+   },
+   "root": [
+    0.0,
+    -0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 21.56,
+    "shin": -16.95,
+    "foot": -3.92,
+    "arm": -12.73,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 5.66,
+    "tail2@y": 0.38,
+    "neck": 3.0,
+    "head": 0.0
+   },
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.1875,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 14.42,
+    "shin": -9.87,
+    "foot": -3.87,
+    "arm": -6.89,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 7.39,
+    "tail2@y": 4.94,
+    "neck": 2.12,
+    "head": 1.41
+   },
+   "root": [
+    0.0,
+    0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 6.0,
+    "shin": -4.0,
+    "foot": -1.7,
+    "arm": -0.0,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 8.0,
+    "tail2@y": 8.75,
+    "neck": 0.0,
+    "head": 2.0
+   },
+   "root": [
+    0.0,
+    0.015,
+    0.0
+   ]
+  },
+  {
+   "t": 0.3125,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -2.42,
+    "shin": -3.05,
+    "foot": 4.65,
+    "arm": 6.89,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 7.39,
+    "tail2@y": 11.23,
+    "neck": -2.12,
+    "head": 1.41
+   },
+   "root": [
+    0.0,
+    0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -9.56,
+    "shin": -3.05,
+    "foot": 10.72,
+    "arm": 12.73,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 5.66,
+    "tail2@y": 11.99,
+    "neck": -3.0,
+    "head": 0.0
+   },
+   "root": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.4375,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -14.33,
+    "shin": -3.52,
+    "foot": 15.17,
+    "arm": 16.63,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 3.06,
+    "tail2@y": 10.94,
+    "neck": -2.12,
+    "head": -1.41
+   },
+   "root": [
+    0.0,
+    -0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -16.0,
+    "shin": -6.31,
+    "foot": 18.96,
+    "arm": 18.0,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": 0.0,
+    "tail2@y": 8.21,
+    "neck": -0.0,
+    "head": -2.0
+   },
+   "root": [
+    0.0,
+    -0.015,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5625,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -14.33,
+    "shin": -16.36,
+    "foot": 26.09,
+    "arm": 16.63,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -3.06,
+    "tail2@y": 4.24,
+    "neck": 2.12,
+    "head": -1.41
+   },
+   "root": [
+    0.0,
+    -0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -9.56,
+    "shin": -37.0,
+    "foot": 39.57,
+    "arm": 12.73,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -5.66,
+    "tail2@y": -0.38,
+    "neck": 3.0,
+    "head": -0.0
+   },
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.6875,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -2.42,
+    "shin": -57.49,
+    "foot": 50.92,
+    "arm": 6.89,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -7.39,
+    "tail2@y": -4.94,
+    "neck": 2.12,
+    "head": 1.41
+   },
+   "root": [
+    0.0,
+    0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 6.0,
+    "shin": -57.99,
+    "foot": 44.19,
+    "arm": 0.0,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -8.0,
+    "tail2@y": -8.75,
+    "neck": 0.0,
+    "head": 2.0
+   },
+   "root": [
+    0.0,
+    0.015,
+    0.0
+   ]
+  },
+  {
+   "t": 0.8125,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 14.42,
+    "shin": -37.96,
+    "foot": 20.01,
+    "arm": -6.89,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -7.39,
+    "tail2@y": -11.23,
+    "neck": -2.12,
+    "head": 1.41
+   },
+   "root": [
+    0.0,
+    0.0106,
+    0.0
+   ]
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 21.56,
+    "shin": -17.0,
+    "foot": -3.87,
+    "arm": -12.73,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -5.66,
+    "tail2@y": -11.99,
+    "neck": -3.0,
+    "head": 0.0
+   },
+   "root": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.9375,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 26.33,
+    "shin": -6.61,
+    "foot": -16.76,
+    "arm": -16.63,
+    "hand": 0.0,
+    "torso": -3.0,
+    "tail1@y": -3.06,
+    "tail2@y": -10.94,
+    "neck": -2.12,
+    "head": -1.41
+   },
+   "root": [
+    0.0,
+    -0.0106,
+    0.0
+   ]
+  }
+ ]
+}

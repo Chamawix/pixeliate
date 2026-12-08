@@ -95,7 +95,7 @@ export (a PNG sprite sheet plus the standard Aseprite JSON, readable by any engi
 
 Windows is the tested platform; the Linux and macOS builds are experimental. Testers can share a report of their machine, read and posted by themselves, see [install reports](docs/INSTALL_REPORTS.md).
 
-Not yet: automatic model installation, a calibrated quality score, and the character chain as a replaceable workflow (it is built-in code today; the blob monster is already a workflow). The roadmap lives in the [milestones](https://github.com/Chamawix/pixeliate/milestones).
+Not yet: automatic model installation, a calibrated quality score, and the character chain as a replaceable workflow. The monster workflows (blob and every rigged body shape) run from the installer: their 3D chain is shipped with the app, and the bundled Python now carries scipy. The roadmap lives in the [milestones](https://github.com/Chamawix/pixeliate/milestones).
 
 ## Contributing
 

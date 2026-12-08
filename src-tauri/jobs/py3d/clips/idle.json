@@ -1,0 +1,40 @@
+{
+ "name": "idle",
+ "frames": 16,
+ "loop": true,
+ "fps": 8,
+ "plant": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "torso": -1.0,
+    "upper_arm": 2.0,
+    "far_upper_arm": 2.0,
+    "forearm": 8.0,
+    "far_forearm": 8.0,
+    "shin": -2.0,
+    "far_shin": -2.0,
+    "thigh": 1.0,
+    "far_thigh": 1.0
+   }
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "torso": -3.0,
+    "upper_arm": -1.0,
+    "far_upper_arm": -1.0,
+    "forearm": 12.0,
+    "far_forearm": 12.0,
+    "shin": -7.0,
+    "far_shin": -7.0,
+    "thigh": 3.5,
+    "far_thigh": 3.5
+   }
+  }
+ ],
+ "note": "breathing: slight knee bend and torso lean, both sides together (no mirror_phase)"
+}

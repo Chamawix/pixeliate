@@ -47,7 +47,7 @@ PY_VERSION = "3.12.8"                       # the Windows embeddable Python
 PBS_TAG = "20261124"                        # python-build-standalone release (SHA256SUMS of that release pins the hashes)
 PBS_PY = "3.12.16"
 PBS_BASE = "https://github.com/astral-sh/python-build-standalone/releases/download/%s/" % PBS_TAG
-PACKAGES = ["pillow", "numpy"]
+PACKAGES = ["pillow", "numpy", "scipy"]   # scipy: the 3D creature chain (py3d) fits surfaces and skin weights
 
 
 class Runtime(NamedTuple):
@@ -206,11 +206,11 @@ def check(key: str | None = None) -> None:
     py = interpreter_of(RUNTIME, key)
     if not py.is_file():
         sys.exit("no %s: run `python tools/build_runtime.py` first" % py)
-    code = "import PIL, numpy, sys; print('runtime ok', sys.version.split()[0], PIL.__version__, numpy.__version__)"
+    code = "import PIL, numpy, scipy, sys; print('runtime ok', sys.version.split()[0], PIL.__version__, numpy.__version__, scipy.__version__)"
     done = subprocess.run([str(py), "-I", "-c", code], capture_output=True, text=True)
     print(done.stdout.strip() or done.stderr.strip())
     if done.returncode != 0:
-        sys.exit("the runtime cannot import Pillow and numpy")
+        sys.exit("the runtime cannot import Pillow, numpy and scipy")
     env = dict(os.environ, PIXELIATE_RESEARCH_DIR=str(RUNTIME / "none"))
     params = RUNTIME / "_check.json"
     params.write_text("{}", encoding="utf-8")

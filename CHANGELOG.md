@@ -6,6 +6,13 @@ changes: they are always listed.
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Changed
+- The monster chain (blob, and every rigged body shape) is shipped inside the app: the 3D scripts live in
+  `src-tauri/jobs/py3d/`, run with the bundled Python (scipy added), and find their paths through the node
+  pack. It no longer needs the development tree, so an installed Pixeliate can generate an animated monster.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

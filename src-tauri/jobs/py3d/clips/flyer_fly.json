@@ -1,0 +1,267 @@
+{
+ "name": "fly",
+ "locomotion": "flyer",
+ "frames": 16,
+ "loop": true,
+ "note": "make_locomotion_clips.py: flyer.flyer_fly",
+ "fps": 12,
+ "plant": false,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 0.0,
+    "wing_u@x": 0.0,
+    "wing_l@x": -11.19,
+    "body": -10.0,
+    "head": 4.0
+   },
+   "root": [
+    0.0,
+    0.03,
+    0.0
+   ]
+  },
+  {
+   "t": 0.0625,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 26.87,
+    "wing_u@x": 26.87,
+    "wing_l@x": 12.07,
+    "body": -9.41,
+    "head": 4.59
+   },
+   "root": [
+    0.0,
+    0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 38.0,
+    "wing_u@x": 38.0,
+    "wing_l@x": 28.27,
+    "body": -8.0,
+    "head": 6.0
+   },
+   "root": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.1875,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 26.87,
+    "wing_u@x": 26.87,
+    "wing_l@x": 27.9,
+    "body": -6.59,
+    "head": 7.41
+   },
+   "root": [
+    0.0,
+    -0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 0.0,
+    "wing_u@x": 0.0,
+    "wing_l@x": 11.19,
+    "body": -6.0,
+    "head": 8.0
+   },
+   "root": [
+    0.0,
+    -0.03,
+    0.0
+   ]
+  },
+  {
+   "t": 0.3125,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -26.87,
+    "wing_u@x": -26.87,
+    "wing_l@x": -12.07,
+    "body": -6.59,
+    "head": 7.41
+   },
+   "root": [
+    0.0,
+    -0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -38.0,
+    "wing_u@x": -38.0,
+    "wing_l@x": -28.27,
+    "body": -8.0,
+    "head": 6.0
+   },
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.4375,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -26.87,
+    "wing_u@x": -26.87,
+    "wing_l@x": -27.9,
+    "body": -9.41,
+    "head": 4.59
+   },
+   "root": [
+    0.0,
+    0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -0.0,
+    "wing_u@x": -0.0,
+    "wing_l@x": -11.19,
+    "body": -10.0,
+    "head": 4.0
+   },
+   "root": [
+    0.0,
+    0.03,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5625,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 26.87,
+    "wing_u@x": 26.87,
+    "wing_l@x": 12.07,
+    "body": -9.41,
+    "head": 4.59
+   },
+   "root": [
+    0.0,
+    0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 38.0,
+    "wing_u@x": 38.0,
+    "wing_l@x": 28.27,
+    "body": -8.0,
+    "head": 6.0
+   },
+   "root": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.6875,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 26.87,
+    "wing_u@x": 26.87,
+    "wing_l@x": 27.9,
+    "body": -6.59,
+    "head": 7.41
+   },
+   "root": [
+    0.0,
+    -0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": 0.0,
+    "wing_u@x": 0.0,
+    "wing_l@x": 11.19,
+    "body": -6.0,
+    "head": 8.0
+   },
+   "root": [
+    0.0,
+    -0.03,
+    0.0
+   ]
+  },
+  {
+   "t": 0.8125,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -26.87,
+    "wing_u@x": -26.87,
+    "wing_l@x": -12.07,
+    "body": -6.59,
+    "head": 7.41
+   },
+   "root": [
+    0.0,
+    -0.0212,
+    0.0
+   ]
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -38.0,
+    "wing_u@x": -38.0,
+    "wing_l@x": -28.27,
+    "body": -8.0,
+    "head": 6.0
+   },
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.9375,
+   "interp": "smooth",
+   "bones": {
+    "wing@x": -26.87,
+    "wing_u@x": -26.87,
+    "wing_l@x": -27.9,
+    "body": -9.41,
+    "head": 4.59
+   },
+   "root": [
+    0.0,
+    0.0212,
+    0.0
+   ]
+  }
+ ]
+}

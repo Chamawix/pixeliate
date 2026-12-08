@@ -44,9 +44,22 @@ import px_paths
 HERE = Path(__file__).resolve().parent
 
 
+PACK_PATHS = "_paths.json"            # ecrit par l'app a cote du pack : jobs, root, python (ComfyUI peut etre lance a la main)
+
+
+def _pack_paths() -> dict:
+    """Le fichier de chemins du pack (comfyui-pixeliate/_paths.json), s'il existe."""
+    for cand in (HERE.parent / "comfyui-pixeliate" / PACK_PATHS, HERE / PACK_PATHS):
+        try:
+            return json.loads(cand.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
 def _tripo_dir() -> Path:
-    """Les scripts TripoSG / idol : arbre de recherche seulement (px_paths.ResearchMissing sinon)."""
-    return px_paths.need_research() / "experiments" / "idol_probe" / "tripo"
+    """Les scripts de la chaine 3D : py3d/, livre avec l'app (copie de l'arbre de recherche, meme licence)."""
+    return HERE / "py3d"
 
 
 def _cache_dir() -> Path:
@@ -89,12 +102,23 @@ class GatewayError(RuntimeError):
 
 # ---------------------------------------------------------------- interpreteur et dossiers
 def interpreter() -> Path:
+    """Le Python des etapes CPU : PIXELIATE_PX3D_PY, le reglage idol_python, le Python du pack (_paths.json),
+    puis le runtime livre avec l'app. Tous doivent avoir numpy, PIL et scipy."""
     raw = (os.environ.get(PY_ENV) or "").strip()
-    py = Path(raw) if raw else px_paths.idol_python()
-    if py is None or not py.is_file():
-        raise GatewayError("interpréteur du projet introuvable : %s (variable %s, ou IDOL_PY, ou le réglage idol_python)"
-                           % (py or "aucun", PY_ENV))
-    return py
+    cands = [Path(raw)] if raw else []
+    idol = px_paths.idol_python()
+    if idol is not None:
+        cands.append(idol)
+    pack_py = _pack_paths().get("python")
+    if pack_py:
+        cands.append(Path(pack_py))
+    root = px_paths.pixeliate_root()
+    cands.append(root / "runtime" / ("python.exe" if os.name == "nt" else "bin/python3"))
+    for py in cands:
+        if py.is_file():
+            return py
+    raise GatewayError("interpréteur du projet introuvable : %s (variable %s, réglage idol_python, pack, runtime)"
+                       % (", ".join(str(c) for c in cands), PY_ENV))
 
 
 def stub_script():

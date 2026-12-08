@@ -22,6 +22,7 @@ import copy
 import hashlib
 import io
 import json
+import sys
 import os
 import select
 import shutil
@@ -192,6 +193,21 @@ def make_junction(source: Path, target: Path) -> str:
     except Exception as exc:              # noqa: BLE001
         shutil.rmtree(target, ignore_errors=True)
         raise OSError("%s ; copie impossible : %s" % (link_error, exc)) from exc
+
+
+PACK_PATHS = "_paths.json"
+
+
+def write_pack_paths(jobs_dir=None, python=None) -> dict:
+    """Ecrit comfyui-pixeliate/_paths.json : ou sont jobs/ (px3d, workflow runner) et le Python de l'app.
+    Le pack le lit quand PIXELIATE_ROOT n'est pas dans son environnement (ComfyUI lance a la main)."""
+    info = {"root": str(px_paths.pixeliate_root()), "python": str(python or sys.executable),
+            "jobs": str(jobs_dir or (px_paths.pixeliate_root() / "jobs"))}
+    try:
+        (PACK_SOURCE / PACK_PATHS).write_text(json.dumps(info, indent=1), encoding="utf-8")
+    except OSError:
+        return info
+    return info
 
 
 def ensure_node_pack(log=None) -> dict:

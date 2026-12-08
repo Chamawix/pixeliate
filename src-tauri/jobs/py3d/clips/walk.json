@@ -1,0 +1,99 @@
+{
+ "name": "walk",
+ "frames": 16,
+ "loop": true,
+ "fps": 11,
+ "plant": true,
+ "mirror_phase": 0.5,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 28.0,
+    "shin": -5.04,
+    "upper_arm": -18.0,
+    "forearm": 14.0,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 21.56,
+    "shin": -16.95,
+    "upper_arm": -12.73,
+    "forearm": 14.0,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 6.0,
+    "shin": -4.0,
+    "upper_arm": -0.0,
+    "forearm": 14.0,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -9.56,
+    "shin": -3.05,
+    "upper_arm": 12.73,
+    "forearm": 22.49,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -16.0,
+    "shin": -6.31,
+    "upper_arm": 18.0,
+    "forearm": 26.0,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "thigh": -9.56,
+    "shin": -37.0,
+    "upper_arm": 12.73,
+    "forearm": 22.49,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 6.0,
+    "shin": -57.99,
+    "upper_arm": 0.0,
+    "forearm": 14.0,
+    "torso": -3.0
+   }
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "thigh": 21.56,
+    "shin": -17.0,
+    "upper_arm": -12.73,
+    "forearm": 14.0,
+    "torso": -3.0
+   }
+  }
+ ],
+ "note": "sampled from pose.walk_angles (classic walk curves), 8 keys, Catmull-Rom"
+}

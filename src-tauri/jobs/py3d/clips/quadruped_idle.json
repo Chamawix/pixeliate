@@ -1,0 +1,155 @@
+{
+ "name": "idle",
+ "locomotion": "quadruped",
+ "frames": 16,
+ "loop": true,
+ "note": "make_locomotion_clips.py: quadruped.quadruped_idle",
+ "fps": 8,
+ "plant": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "head": 0.0,
+    "tail@y": 0.0,
+    "tail": -2.0
+   }
+  },
+  {
+   "t": 0.0625,
+   "interp": "smooth",
+   "bones": {
+    "head": -0.19,
+    "tail@y": 2.3,
+    "tail": -1.85
+   }
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "head": -0.73,
+    "tail@y": 4.24,
+    "tail": -1.41
+   }
+  },
+  {
+   "t": 0.1875,
+   "interp": "smooth",
+   "bones": {
+    "head": -1.54,
+    "tail@y": 5.54,
+    "tail": -0.77
+   }
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "head": -2.5,
+    "tail@y": 6.0,
+    "tail": 0.0
+   }
+  },
+  {
+   "t": 0.3125,
+   "interp": "smooth",
+   "bones": {
+    "head": -3.46,
+    "tail@y": 5.54,
+    "tail": 0.77
+   }
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "head": -4.27,
+    "tail@y": 4.24,
+    "tail": 1.41
+   }
+  },
+  {
+   "t": 0.4375,
+   "interp": "smooth",
+   "bones": {
+    "head": -4.81,
+    "tail@y": 2.3,
+    "tail": 1.85
+   }
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "head": -5.0,
+    "tail@y": 0.0,
+    "tail": 2.0
+   }
+  },
+  {
+   "t": 0.5625,
+   "interp": "smooth",
+   "bones": {
+    "head": -4.81,
+    "tail@y": -2.3,
+    "tail": 1.85
+   }
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "head": -4.27,
+    "tail@y": -4.24,
+    "tail": 1.41
+   }
+  },
+  {
+   "t": 0.6875,
+   "interp": "smooth",
+   "bones": {
+    "head": -3.46,
+    "tail@y": -5.54,
+    "tail": 0.77
+   }
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "head": -2.5,
+    "tail@y": -6.0,
+    "tail": 0.0
+   }
+  },
+  {
+   "t": 0.8125,
+   "interp": "smooth",
+   "bones": {
+    "head": -1.54,
+    "tail@y": -5.54,
+    "tail": -0.77
+   }
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "head": -0.73,
+    "tail@y": -4.24,
+    "tail": -1.41
+   }
+  },
+  {
+   "t": 0.9375,
+   "interp": "smooth",
+   "bones": {
+    "head": -0.19,
+    "tail@y": -2.3,
+    "tail": -1.85
+   }
+  }
+ ]
+}

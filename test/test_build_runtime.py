@@ -92,7 +92,8 @@ def test_pip_vise_les_tags_de_chaque_systeme(tmp_path):
     assert "manylinux_2_28_x86_64" in lin
     mac = build_runtime.pip_command("py", build_runtime.RUNTIMES["macos-arm64"], tmp_path)
     assert "macosx_11_0_arm64" in mac
-    assert mac[-2:] == ["pillow", "numpy"]
+    assert mac[-len(build_runtime.PACKAGES):] == build_runtime.PACKAGES
+    assert "scipy" in build_runtime.PACKAGES, "la chaine 3D (py3d) a besoin de scipy dans le runtime"
 
 
 def test_build_refuse_sans_hash_epingle(offline):
