@@ -1299,7 +1299,9 @@ def job_run_archetype(job, params):
         clips = _fake_clips(archetype, default_clip, start, frames or 4)
     else:
         # views / creature paint 7 pictures one after the other (about 5 min each on a 6 GB card)
-        timeout = {"animation": 3600.0, "views": 5400.0, "creature": 9000.0}.get(archetype, 2400.0)
+        # mesuré : un monstre rig (7 vues Krea2 + flux) a pris 170 min sur la 1660 le 2026-12-04 ;
+        # 4 h laissent la marge des cartes lentes, la boucle de nuit peut attendre
+        timeout = {"animation": 3600.0, "views": 5400.0, "creature": 14400.0}.get(archetype, 2400.0)
         with comfy_session(job, out):
             job.progress("%s travaille (%s)" % (engines.label_of(engine), archetype), stage="paint", pct=15)
             # les noeuds blob (Recaler, Deformer) ecrivent krea_fit/ et <clip>/sprites/ dans ce dossier

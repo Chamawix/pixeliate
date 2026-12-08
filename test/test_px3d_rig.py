@@ -631,7 +631,7 @@ def test_meta_du_paquet():
     meta = _pkg()["pixeliate"]
     assert meta["standard"] == 2 and meta["archetype"] == "creature"
     assert meta["pixelized"] is True
-    assert meta["minutes"] == {}
+    assert meta["minutes"] and all(isinstance(v, (int, float)) and v > 0 for v in meta["minutes"].values())
     assert "comfyui-pixeliate" in [c["name"] for c in meta["custom_nodes"]]
     assert {m["file"] for m in meta["models"]} >= {"krea2_turbo-Q2_K.gguf", "krea2_identity_edit_v1_2.safetensors"}
     for lang in ("en", "fr", "es"):
