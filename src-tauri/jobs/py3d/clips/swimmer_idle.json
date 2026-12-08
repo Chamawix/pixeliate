@@ -1,0 +1,235 @@
+{
+ "name": "idle",
+ "locomotion": "swimmer",
+ "frames": 16,
+ "loop": true,
+ "note": "make_locomotion_clips.py: swimmer.swimmer_idle",
+ "fps": 8,
+ "plant": false,
+ "keys": [
+  {
+   "t": 0.0,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -4.7,
+    "fluke@y": -11.79,
+    "pect@x": 0.0
+   },
+   "root": [
+    0.0,
+    0.025,
+    0.0
+   ]
+  },
+  {
+   "t": 0.0625,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -1.87,
+    "fluke@y": -10.03,
+    "pect@x": 7.07
+   },
+   "root": [
+    0.0,
+    0.0231,
+    0.0
+   ]
+  },
+  {
+   "t": 0.125,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 1.25,
+    "fluke@y": -6.75,
+    "pect@x": 10.0
+   },
+   "root": [
+    0.0,
+    0.0177,
+    0.0
+   ]
+  },
+  {
+   "t": 0.1875,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 4.18,
+    "fluke@y": -2.43,
+    "pect@x": 7.07
+   },
+   "root": [
+    0.0,
+    0.0096,
+    0.0
+   ]
+  },
+  {
+   "t": 0.25,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 6.47,
+    "fluke@y": 2.25,
+    "pect@x": 0.0
+   },
+   "root": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.3125,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 7.78,
+    "fluke@y": 6.59,
+    "pect@x": -7.07
+   },
+   "root": [
+    0.0,
+    -0.0096,
+    0.0
+   ]
+  },
+  {
+   "t": 0.375,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 7.9,
+    "fluke@y": 9.92,
+    "pect@x": -10.0
+   },
+   "root": [
+    0.0,
+    -0.0177,
+    0.0
+   ]
+  },
+  {
+   "t": 0.4375,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 6.82,
+    "fluke@y": 11.75,
+    "pect@x": -7.07
+   },
+   "root": [
+    0.0,
+    -0.0231,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 4.7,
+    "fluke@y": 11.79,
+    "pect@x": -0.0
+   },
+   "root": [
+    0.0,
+    -0.025,
+    0.0
+   ]
+  },
+  {
+   "t": 0.5625,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": 1.87,
+    "fluke@y": 10.03,
+    "pect@x": 7.07
+   },
+   "root": [
+    0.0,
+    -0.0231,
+    0.0
+   ]
+  },
+  {
+   "t": 0.625,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -1.25,
+    "fluke@y": 6.75,
+    "pect@x": 10.0
+   },
+   "root": [
+    0.0,
+    -0.0177,
+    0.0
+   ]
+  },
+  {
+   "t": 0.6875,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -4.18,
+    "fluke@y": 2.43,
+    "pect@x": 7.07
+   },
+   "root": [
+    0.0,
+    -0.0096,
+    0.0
+   ]
+  },
+  {
+   "t": 0.75,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -6.47,
+    "fluke@y": -2.25,
+    "pect@x": 0.0
+   },
+   "root": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "t": 0.8125,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -7.78,
+    "fluke@y": -6.59,
+    "pect@x": -7.07
+   },
+   "root": [
+    0.0,
+    0.0096,
+    0.0
+   ]
+  },
+  {
+   "t": 0.875,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -7.9,
+    "fluke@y": -9.92,
+    "pect@x": -10.0
+   },
+   "root": [
+    0.0,
+    0.0177,
+    0.0
+   ]
+  },
+  {
+   "t": 0.9375,
+   "interp": "smooth",
+   "bones": {
+    "tail@y": -6.82,
+    "fluke@y": -11.75,
+    "pect@x": -7.07
+   },
+   "root": [
+    0.0,
+    0.0231,
+    0.0
+   ]
+  }
+ ]
+}

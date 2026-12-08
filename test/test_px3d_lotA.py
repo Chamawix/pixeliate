@@ -217,9 +217,14 @@ def test_code_de_sortie_non_nul_devient_une_erreur_lisible(tmp_path, monkeypatch
 
 
 def test_interpreteur_absent_devient_une_erreur_lisible(tmp_path, monkeypatch):
+    """Depuis l'empaquetage (2026-12-08), le Python du runtime de l'app sert par defaut : pour voir l'erreur, tous
+    les candidats doivent manquer (aucune variable, aucun reglage, aucun fichier du pack, pas de runtime)."""
     monkeypatch.setenv("PIXELIATE_JOBS_DIR", str(tmp_path / "jobs"))
     monkeypatch.setenv("PIXELIATE_PX3D_PY", str(tmp_path / "rien" / "python.exe"))
     monkeypatch.setenv("PIXELIATE_PX3D_STUB", str(_write_copy_stub(tmp_path)))
+    monkeypatch.setattr(px3d.px_paths, "pixeliate_root", lambda: tmp_path / "app-sans-runtime")
+    monkeypatch.setattr(px3d.px_paths, "idol_python", lambda: None)
+    monkeypatch.setattr(px3d, "_pack_paths", lambda: {})
     with pytest.raises(px3d.GatewayError, match="introuvable"):
         px3d.run_node("Pixeliate · Essai", "essai", {"guide": np.zeros((8, 8, 3), np.uint8)})
 

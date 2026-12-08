@@ -393,8 +393,25 @@ PX3D_LAYOUTS = ["sheet5", "blob7"]
 PX3D_CLIPS = ["idle", "hop"]                  # lot B : les deux clips animes du blob
 _PX3D = None
 _PX3D_ERROR = None
-_JOBS_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file__)),
-                                          "..", "src-tauri", "jobs"))
+def _jobs_dir():
+    """Le dossier jobs/ de l'app : _paths.json (ecrit par l'app) d'abord, sinon les dispositions connues
+    (checkout: ../src-tauri/jobs ; installation: <app>/jobs)."""
+    here = os.path.dirname(os.path.realpath(__file__))
+    try:
+        import json
+        with open(os.path.join(here, "_paths.json"), encoding="utf-8") as f:
+            jobs = (json.load(f) or {}).get("jobs")
+        if jobs and os.path.isdir(jobs):
+            return os.path.normpath(jobs)
+    except (OSError, ValueError):
+        pass
+    for cand in (os.path.join(here, "..", "src-tauri", "jobs"), os.path.join(here, "..", "jobs")):
+        if os.path.isdir(cand):
+            return os.path.normpath(cand)
+    return os.path.normpath(os.path.join(here, "..", "src-tauri", "jobs"))
+
+
+_JOBS_DIR = _jobs_dir()
 if _JOBS_DIR not in sys.path:
     sys.path.append(_JOBS_DIR)
 try:

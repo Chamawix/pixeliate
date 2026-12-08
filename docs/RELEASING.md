@@ -63,7 +63,7 @@ installers to one draft release. Linux and macOS builds are unsigned and marked 
 
 ## 3. Before tagging
 
-- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py test/test_export_update.py test/test_px3d_rig.py test/test_shape_words.py test/test_compare_rig_video.py`
+- [ ] `python -m pytest test/test_engines.py test/test_slots.py test/test_px_archetypes.py test/test_community_workflows.py test/test_locales.py test/test_nodepack.py test/test_gen_jobs.py test/test_jobs.py test/test_comfy_locate.py test/test_px3d_lotA.py test/test_px3d_lotB.py test/test_retouch.py test/test_bump_version.py test/test_video_cleanup.py test/test_element_looks.py test/test_setup_github.py test/test_install_report.py test/test_build_runtime.py test/test_cross_platform.py test/test_export_update.py test/test_px3d_rig.py test/test_shape_words.py test/test_compare_rig_video.py test/test_py3d_package.py`
 - [ ] `python tools/clone_check.py` and `python tools/community_workflows.py check --strict`
 - [ ] `npm run build:debug && npm run test:e2e` (the legacy torch tile tests generate on the GPU: the card must be
       free; `npm run test:e2e:legacy` runs only them)

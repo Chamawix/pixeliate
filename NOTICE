@@ -13,6 +13,9 @@ Third-party software used by Pixeliate keeps its own licence. The main component
   Python 3.12 (Linux and macOS builds)  PSF-2.0  (python-build-standalone, CPython 3.12.16, release 20261124; its
                          bundled libraries keep their own licences. The Windows build is python.org's embeddable Python.)
   Playwright (tests)     Apache-2.0
+  Pillow (runtime)       HPND        (bundled in the app's Python runtime)
+  numpy (runtime)        BSD-3-Clause
+  scipy (runtime)        BSD-3-Clause  (the 3D creature chain: surfaces, skin weights)
   ComfyUI                GPL-3.0     (a separate program Pixeliate drives over HTTP; not bundled)
   ComfyUI-GGUF           Apache-2.0  (optional custom nodes, installed by the user)
   GameAssetStudio        MIT         (JaySpiffy; its Wan 2.2 first-last frame workflow is adapted in

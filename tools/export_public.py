@@ -38,7 +38,7 @@ TEST_ALLOW = {"conftest.py", "pytest.ini", "test_engines.py", "test_slots.py", "
               "test_jobs.py", "test_comfy_locate.py", "test_px3d_lotA.py", "test_px3d_lotB.py", "test_retouch.py",
               "test_bump_version.py", "test_video_cleanup.py", "test_element_looks.py", "test_setup_github.py",
               "test_install_report.py", "test_export_update.py", "test_build_runtime.py", "test_cross_platform.py",
-              "test_px3d_rig.py", "test_shape_words.py", "test_compare_rig_video.py"}
+              "test_px3d_rig.py", "test_shape_words.py", "test_compare_rig_video.py", "test_py3d_package.py"}
 TEXT_SUFFIXES = {".py", ".js", ".mjs", ".ts", ".rs", ".json", ".md", ".toml", ".yml", ".yaml", ".html", ".css",
                  ".txt", ".bat", ".ps1", ".cfg", ".ini"}
 
