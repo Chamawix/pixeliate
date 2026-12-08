@@ -1,0 +1,287 @@
+{
+ "pixeliate": {
+  "standard": 2,
+  "archetype": "animation",
+  "licence": "MIT",
+  "author": "JaySpiffy (GameAssetStudio), adapted by the Pixeliate team",
+  "name": {
+   "en": "Wan 2.2 14B first-last frame (loops)",
+   "fr": "Wan 2.2 14B première-dernière image (boucles)",
+   "es": "Wan 2.2 14B primera-última imagen (bucles)"
+  },
+  "notes": {
+   "en": "Wan 2.2 I2V 14B with first and last frame conditioning, imported from JaySpiffy/GameAssetStudio (MIT). Pixeliate sends the animation layer as the first frame AND as the last one, so the clip closes on itself: a loop, without a cleanup pass. 640x640, 81 frames at 16 fps. Needs a 24 GB card (upstream measured about 9 minutes per clip on an RTX 4090D; not re-measured by Pixeliate). The upstream 4-step LoRA variant is not imported.",
+   "fr": "Wan 2.2 I2V 14B avec première et dernière image imposées, importé de JaySpiffy/GameAssetStudio (MIT). Pixeliate envoie le calque à animer comme première image ET comme dernière : le clip se referme, c'est une boucle, sans étape de nettoyage. 640x640, 81 images à 16 im/s. Demande une carte de 24 Go (mesure amont : environ 9 minutes par clip sur une RTX 4090D ; non remesuré par Pixeliate). La variante 4 étapes avec LoRA de l'amont n'est pas importée.",
+   "es": "Wan 2.2 I2V 14B con primera y última imagen impuestas, importado de JaySpiffy/GameAssetStudio (MIT). Pixeliate envía la capa a animar como primera imagen Y como última: el clip se cierra, es un bucle. 640x640, 81 imágenes a 16 fps. Necesita una tarjeta de 24 GB (medición del proyecto original: unos 9 minutos por clip en una RTX 4090D; no remedido por Pixeliate)."
+  },
+  "models": [
+   {
+    "file": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "folder": "unet",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+   },
+   {
+    "file": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "folder": "unet",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+   },
+   {
+    "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "folder": "text_encoders",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+   },
+   {
+    "file": "wan_2.1_vae.safetensors",
+    "folder": "vae",
+    "licence": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+   }
+  ],
+  "custom_nodes": [
+   {
+    "name": "comfyui-pixeliate",
+    "url": "https://github.com/Chamawix/pixeliate/tree/main/comfyui-pixeliate"
+   }
+  ],
+  "vram_gb": 24,
+  "minutes": {
+   "rtx4090d_24gb": 9
+  },
+  "tiers": [
+   "high"
+  ],
+  "cloud": null,
+  "params": [],
+  "no_preview": "The graph needs a 24 GB card; the author has 6 GB. Upstream ships no sample clip. A preview will be added by whoever runs it."
+ },
+ "workflow": {
+  "72": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "type": "wan",
+    "device": "default"
+   }
+  },
+  "76": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "77": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "73": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "shift": 8.000000000000002,
+    "model": [
+     "76",
+     0
+    ]
+   }
+  },
+  "74": {
+   "class_type": "ModelSamplingSD3",
+   "inputs": {
+    "shift": 8,
+    "model": [
+     "77",
+     0
+    ]
+   }
+  },
+  "78": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+    "clip": [
+     "72",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:negative"
+   }
+  },
+  "90": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "冰晶组成的小猫突然被惊醒，愤怒的它抬头，渐渐长出色彩毛发变成为一个巨兽，像发现危险一样呲牙，瞪大眼睛",
+    "clip": [
+     "72",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:prompt"
+   }
+  },
+  "79": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "wan_2.1_vae.safetensors"
+   }
+  },
+  "80": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "video_wan2_2_14B_flf2v_start_image.png"
+   },
+   "_meta": {
+    "title": "px:image"
+   }
+  },
+  "89": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "video_wan2_2_14B_flf2v_end_image.png"
+   },
+   "_meta": {
+    "title": "px:last"
+   }
+  },
+  "81": {
+   "class_type": "WanFirstLastFrameToVideo",
+   "inputs": {
+    "width": 640,
+    "height": 640,
+    "length": 81,
+    "batch_size": 1,
+    "positive": [
+     "90",
+     0
+    ],
+    "negative": [
+     "78",
+     0
+    ],
+    "vae": [
+     "79",
+     0
+    ],
+    "start_image": [
+     "80",
+     0
+    ],
+    "end_image": [
+     "89",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "px:frames"
+   }
+  },
+  "85": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "87",
+     0
+    ],
+    "vae": [
+     "79",
+     0
+    ]
+   }
+  },
+  "84": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "add_noise": "enable",
+    "noise_seed": [
+     "900",
+     0
+    ],
+    "steps": 20,
+    "cfg": 4.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 0,
+    "end_at_step": 10,
+    "return_with_leftover_noise": "enable",
+    "model": [
+     "73",
+     0
+    ],
+    "positive": [
+     "81",
+     0
+    ],
+    "negative": [
+     "81",
+     1
+    ],
+    "latent_image": [
+     "81",
+     0
+    ]
+   }
+  },
+  "87": {
+   "class_type": "KSamplerAdvanced",
+   "inputs": {
+    "add_noise": "disable",
+    "noise_seed": [
+     "900",
+     0
+    ],
+    "steps": 20,
+    "cfg": 4.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "start_at_step": 10,
+    "end_at_step": 10000,
+    "return_with_leftover_noise": "enable",
+    "model": [
+     "74",
+     0
+    ],
+    "positive": [
+     "81",
+     0
+    ],
+    "negative": [
+     "81",
+     1
+    ],
+    "latent_image": [
+     "84",
+     0
+    ]
+   }
+  },
+  "900": {
+   "class_type": "PxSeed",
+   "inputs": {
+    "value": 0
+   },
+   "_meta": {
+    "title": "px:seed"
+   }
+  },
+  "910": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "85",
+     0
+    ],
+    "filename_prefix": "pixeliate/flf2v"
+   },
+   "_meta": {
+    "title": "px:out"
+   }
+  }
+ }
+}

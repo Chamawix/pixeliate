@@ -153,10 +153,11 @@ def check_entry(folder: Path) -> tuple[dict | None, list[str], list[str]]:
     elif "requirement" not in readme.read_text(encoding="utf-8").lower():
         warnings.append('README.md has no "Requirements" section')
     previews = [p for p in (folder / "preview.png", folder / "preview.gif") if p.is_file()]
-    if not previews:
-        warnings.append("no preview.png / preview.gif: show what it produces (<= 2 MB)")
-    elif previews[0].stat().st_size > 2_000_000:
-        errors.append("preview is over 2 MB")
+    if previews:
+        if previews[0].stat().st_size > 2_000_000:
+            errors.append("preview is over 2 MB")
+    elif not (isinstance(meta.get("no_preview"), str) and len(meta["no_preview"]) >= 20):
+        warnings.append("no preview.png / preview.gif: show what it produces (<= 2 MB), or say why in no_preview")
 
     if errors:
         return None, errors, warnings

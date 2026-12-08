@@ -2,6 +2,67 @@
   "schema": 1,
   "entries": [
     {
+      "id": "animation/gas-wan22-14b-flf2v",
+      "archetype": "animation",
+      "name": {
+        "en": "Wan 2.2 14B first-last frame (loops)",
+        "fr": "Wan 2.2 14B première-dernière image (boucles)",
+        "es": "Wan 2.2 14B primera-última imagen (bucles)"
+      },
+      "notes": {
+        "en": "Wan 2.2 I2V 14B with first and last frame conditioning, imported from JaySpiffy/GameAssetStudio (MIT). Pixeliate sends the animation layer as the first frame AND as the last one, so the clip closes on itself: a loop, without a cleanup pass. 640x640, 81 frames at 16 fps. Needs a 24 GB card (upstream measured about 9 minutes per clip on an RTX 4090D; not re-measured by Pixeliate). The upstream 4-step LoRA variant is not imported.",
+        "fr": "Wan 2.2 I2V 14B avec première et dernière image imposées, importé de JaySpiffy/GameAssetStudio (MIT). Pixeliate envoie le calque à animer comme première image ET comme dernière : le clip se referme, c'est une boucle, sans étape de nettoyage. 640x640, 81 images à 16 im/s. Demande une carte de 24 Go (mesure amont : environ 9 minutes par clip sur une RTX 4090D ; non remesuré par Pixeliate). La variante 4 étapes avec LoRA de l'amont n'est pas importée.",
+        "es": "Wan 2.2 I2V 14B con primera y última imagen impuestas, importado de JaySpiffy/GameAssetStudio (MIT). Pixeliate envía la capa a animar como primera imagen Y como última: el clip se cierra, es un bucle. 640x640, 81 imágenes a 16 fps. Necesita una tarjeta de 24 GB (medición del proyecto original: unos 9 minutos por clip en una RTX 4090D; no remedido por Pixeliate)."
+      },
+      "author": "JaySpiffy (GameAssetStudio), adapted by the Pixeliate team",
+      "licence": "MIT",
+      "vram_gb": 24,
+      "minutes": {
+        "rtx4090d_24gb": 9
+      },
+      "tiers": [
+        "high"
+      ],
+      "cloud": null,
+      "models": [
+        {
+          "file": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+          "folder": "unet",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+        },
+        {
+          "file": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+          "folder": "unet",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+        },
+        {
+          "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "folder": "text_encoders",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+        },
+        {
+          "file": "wan_2.1_vae.safetensors",
+          "folder": "vae",
+          "licence": "Apache-2.0",
+          "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+        }
+      ],
+      "custom_nodes": [
+        {
+          "name": "comfyui-pixeliate",
+          "url": "https://github.com/Chamawix/pixeliate/tree/main/comfyui-pixeliate"
+        }
+      ],
+      "params": [],
+      "asks": false,
+      "path": "community-workflows/animation/gas-wan22-14b-flf2v/workflow.pxwf.json",
+      "preview": null,
+      "warnings": []
+    },
+    {
       "id": "animation/pixeliate-wan22-14b-lightning",
       "archetype": "animation",
       "name": {

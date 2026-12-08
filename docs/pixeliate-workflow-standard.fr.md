@@ -36,6 +36,7 @@ Dans ComfyUI, clic droit sur un nœud › **Titre**.
 | `px:size` | un nœud avec `width` et `height` | width, height | tous |
 | `px:guide` | un LoadImage | l'image guide | image, views, creature |
 | `px:image` | un LoadImage | l'image de départ | animation, **obligatoire** |
+| `px:last` | un second LoadImage | l'image de fin d'un graphe première/dernière ; sans image fournie, l'app renvoie l'image de départ, donc le clip boucle | animation, facultatif |
 | `px:frames` | un nœud avec `length` / `frames` / `num_frames` / `video_length` | le nombre d'images | animation, creature |
 | `px:mask` | un LoadImageMask (canal rouge) ou un LoadImage | l'image du masque : blanc = zone à changer, noir = à garder | retouch (facultatif pour agrandir et retirer le fond) |
 | `px:param:<id>` | n'importe quel nœud | l'entrée nommée dans `params` du paquet (section 4) | tous |

@@ -139,7 +139,7 @@ def test_les_titres_donnent_tous_les_roles_du_paquet_krea():
     pkg = json.loads((WORKFLOWS / "krea2_q2.pxwf.json").read_text(encoding="utf-8"))
     roles, warnings = engines.detect_roles(pkg["workflow"], "image")
     assert roles == {"prompt": "84", "negative": "85", "seed": "53", "size": "82",
-                     "guide": "72", "image": None, "frames": None, "mask": None, "output": "29"}, roles
+                     "guide": "72", "image": None, "last": None, "frames": None, "mask": None, "output": "29"}, roles
     assert not warnings, warnings
 
 
@@ -461,7 +461,7 @@ def test_engines_list_expose_les_slots_et_les_flux_branches(tmp_path):
     assert set(e["label"]) == {"en", "fr", "es"} and set(e["notes"]) == {"en", "fr", "es"}
     assert e["status"] == "installed" and e["missing"] == []
     assert e["minutes"] == 5 and e["vram_gb"] > 0 and e["cloud"] is None
-    assert set(e["roles"]) == {"prompt", "negative", "seed", "size", "guide", "image", "frames", "mask", "output"}
+    assert set(e["roles"]) == {"prompt", "negative", "seed", "size", "guide", "image", "last", "frames", "mask", "output"}
     for model in e["models"]:
         assert set(model) <= {"file", "folder", "licence", "url"}, model
         assert model["file"] and model["licence"]
