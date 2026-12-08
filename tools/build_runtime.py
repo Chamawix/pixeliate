@@ -86,7 +86,8 @@ RUNTIMES = {
         archive="tar",
         interpreter=("bin", "python3"),
         site=("lib", "python3.12", "site-packages"),
-        pip_platforms=("macosx_11_0_arm64",),
+        # scipy ships arm64 wheels for macOS 12+ (and 14+); 11_0 matched nothing (release run of 2026-12-08)
+        pip_platforms=("macosx_12_0_arm64",),
     ),
     "macos-x86_64": Runtime(
         url=_pbs("x86_64-apple-darwin"),
