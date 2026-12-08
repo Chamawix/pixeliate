@@ -97,6 +97,7 @@ ROLE_TITLES = {
     "size": "px:size",
     "guide": "px:guide",
     "image": "px:image",
+    "last": "px:last",           # image de fin (boucle) : la même que px:image quand l'utilisateur n'en donne pas
     "frames": "px:frames",
     "mask": "px:mask",           # retouche : le blanc = la zone a changer (optionnel pour upscale / fond)
     "output": "px:out",          # v1 « px:output » est lu aussi (detect_roles)
@@ -109,6 +110,7 @@ ROLE_LABELS = {
     "size": "taille",
     "guide": "guide du corps",
     "image": "image de départ",
+    "last": "image de fin (boucle)",
     "frames": "nombre de frames",
     "mask": "masque (zone à changer)",
     "output": "sortie",
@@ -625,6 +627,8 @@ def detect_roles(wf: dict, slot: str | None = None, archetype: str | None = None
             continue                                    # un upscale n'a ni texte negatif ni graine
         if kind == "retouch" and w.startswith("plusieurs noeuds d'image") and roles["image"]:
             continue                                    # le masque est un LoadImageMask : c'est voulu
+        if w.startswith("plusieurs noeuds d'image") and roles.get("last"):
+            continue                                    # px:last : la deuxieme image est l'image de fin (boucle)
         if w.startswith("texte negatif") and roles["negative"]:
             continue
         if w.startswith("pas de graine") and roles["seed"]:
@@ -910,7 +914,7 @@ def _set_image(wf: dict, node_id, name: str) -> None:
 def patch_roles(wf: dict, roles: dict, text: str | None = None, negative: str | None = None,
                 seed: int | None = None, image_name: str | None = None,
                 start_name: str | None = None, size=None, frames: int | None = None,
-                mask_name: str | None = None) -> dict:
+                mask_name: str | None = None, last_name: str | None = None) -> dict:
     """Ecrit dans le graph : le texte, le texte negatif, la graine, la taille, les frames.
 
     Le graph est modifie sur place et renvoye (l'appelant en fait une copie avant).
@@ -938,6 +942,8 @@ def patch_roles(wf: dict, roles: dict, text: str | None = None, negative: str | 
         _set_image(wf, roles.get("guide"), image_name)
     if start_name:
         _set_image(wf, roles.get("image"), start_name)
+    if last_name:                    # px:last : la dernière image d'un graphe première/dernière (boucle)
+        _set_image(wf, roles.get("last"), last_name)
     if mask_name:
         _set_image(wf, roles.get("mask"), mask_name)
     if size:
@@ -1615,7 +1621,7 @@ def _upload_image(image, name: str | None = None) -> str:
 def run_engine_graph(engine: dict, guide=None, start_image=None, words: str | None = None,
                      negative: str | None = None, seed: int | None = None, size=None,
                      frames: int | None = None, params: dict | None = None, timeout: float = 2400.0,
-                     job=None, night: bool = False, mask=None) -> tuple[dict, dict]:
+                     job=None, night: bool = False, mask=None, last_image=None) -> tuple[dict, dict]:
     """Prepare le graph du moteur, l'envoie, l'ecoute -> (graph envoye, sorties par noeud).
 
     guide       : l'image du guide du corps (image, views, creature)
@@ -1642,7 +1648,20 @@ def run_engine_graph(engine: dict, guide=None, start_image=None, words: str | No
         if not hasattr(image, "convert"):
             from PIL import Image
             image = Image.open(image)
-        patch_roles(wf, roles, start_name=_upload_image(image))
+        start_name = _upload_image(image)
+        patch_roles(wf, roles, start_name=start_name)
+        # px:last (première/dernière image) sans image de fin fournie : la même que la première, donc une boucle
+        if roles.get("last") and last_image is None:
+            last_image = start_name
+    if last_image is not None:
+        if isinstance(last_image, str):          # deja un nom envoye (la boucle : start_name)
+            patch_roles(wf, roles, last_name=last_image)
+        else:
+            image = last_image
+            if not hasattr(image, "convert"):
+                from PIL import Image
+                image = Image.open(image)
+            patch_roles(wf, roles, last_name=_upload_image(image))
     if mask is not None:
         if not hasattr(mask, "convert"):
             from PIL import Image

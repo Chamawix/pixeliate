@@ -153,7 +153,7 @@ def test_import_workflow_detection(tmp_path):
                tmp_path, env=env)
     assert r["status"] == "ok", r
     assert r["roles"] == {"prompt": "4", "negative": "5", "seed": "6", "output": "8",
-                          "guide": "2", "image": None, "size": None, "frames": None, "mask": None}, r["roles"]
+                          "guide": "2", "image": None, "last": None, "size": None, "frames": None, "mask": None}, r["roles"]
     assert r["missing_roles"] == [], r
     assert r["slot_guess"] == "image", r
     engine = r["engine"]
@@ -368,3 +368,73 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ---------------------------------------------------------------- px:last (boucle première/dernière image)
+def _loop_workflow():
+    wf = {
+        "1": {"class_type": "CLIPTextEncode", "inputs": {"text": "x"}, "_meta": {"title": "px:prompt"}},
+        "2": {"class_type": "LoadImage", "inputs": {"image": "start.png"}, "_meta": {"title": "px:image"}},
+        "3": {"class_type": "LoadImage", "inputs": {"image": "end.png"}, "_meta": {"title": "px:last"}},
+        "4": {"class_type": "KSampler", "inputs": {"positive": ["1", 0], "start_image": ["2", 0], "end_image": ["3", 0],
+                                                   "seed": 0}},
+        "5": {"class_type": "SaveImage", "inputs": {"images": ["4", 0]}, "_meta": {"title": "px:out"}},
+    }
+    return wf
+
+
+def test_px_last_prend_l_image_de_depart_quand_aucune_image_de_fin_n_est_donnee(monkeypatch):
+    """Un graphe première/dernière image sans image de fin : le clip boucle (départ = fin)."""
+    from PIL import Image
+    seen = {}
+
+    def fake_run(wf, timeout=0, **kw):
+        seen["wf"] = wf
+        return {}
+
+    monkeypatch.setattr(engines, "run_workflow", fake_run)
+    monkeypatch.setattr(engines, "_upload_image", lambda im: "uploadee.png")
+    wf = _loop_workflow()
+    engine = {"id": "boucle", "workflow": wf, "archetype": "animation", "roles": engines.detect_roles(wf, archetype="animation")[0]}
+    engines.run_engine_graph(engine, start_image=Image.new("RGBA", (8, 8)), words="x")
+    sent = seen["wf"]
+    assert sent["2"]["inputs"]["image"] == "uploadee.png"
+    assert sent["3"]["inputs"]["image"] == "uploadee.png", "px:last doit recevoir la même image (boucle)"
+
+
+def test_px_last_garde_une_image_de_fin_explicite(monkeypatch):
+    from PIL import Image
+    seen = {}
+    monkeypatch.setattr(engines, "run_workflow", lambda wf, timeout=0, **kw: seen.setdefault("wf", wf) and {})
+    calls = iter(["depart.png", "fin.png"])
+    monkeypatch.setattr(engines, "_upload_image", lambda im: next(calls))
+    wf = _loop_workflow()
+    engine = {"id": "boucle", "workflow": wf, "archetype": "animation", "roles": engines.detect_roles(wf, archetype="animation")[0]}
+    engines.run_engine_graph(engine, start_image=Image.new("RGBA", (8, 8)), last_image=Image.new("RGBA", (8, 8)), words="x")
+    sent = seen["wf"]
+    assert sent["2"]["inputs"]["image"] == "depart.png" and sent["3"]["inputs"]["image"] == "fin.png"
+
+
+def test_px_last_absent_ne_change_rien(monkeypatch):
+    from PIL import Image
+    seen = {}
+    monkeypatch.setattr(engines, "run_workflow", lambda wf, timeout=0, **kw: seen.setdefault("wf", wf) and {})
+    monkeypatch.setattr(engines, "_upload_image", lambda im: "uploadee.png")
+    wf = _loop_workflow()
+    del wf["3"]
+    engine = {"id": "simple", "workflow": wf, "archetype": "animation", "roles": engines.detect_roles(wf, archetype="animation")[0]}
+    engines.run_engine_graph(engine, start_image=Image.new("RGBA", (8, 8)), words="x")
+    assert seen["wf"]["2"]["inputs"]["image"] == "uploadee.png"
+
+
+def test_le_workflow_flf2v_importe_est_valide():
+    """Le premier/dernier image importé de GameAssetStudio (MIT) : rôles complets, src vidéo remplacée par des images."""
+    folder = ROOT / "community-workflows" / "animation" / "gas-wan22-14b-flf2v"
+    pkg = json.loads((folder / "workflow.pxwf.json").read_text(encoding="utf-8"))
+    roles, warnings = engines.detect_roles(pkg["workflow"], archetype="animation")
+    assert roles["prompt"] and roles["image"] and roles["last"] and roles["frames"] and roles["output"], roles
+    # the Wan node also carries width/height, so the size heuristic asks for a px:size (harmless: animation jobs do not set a size)
+    assert [w for w in warnings if "px:" in w] == [w for w in warnings if "« size »" in w or "size" in w]
+    out = pkg["workflow"][roles["output"]]
+    assert out["class_type"] == "SaveImage", "sortie en images : le runner n'a pas besoin de PyAV"
+    assert pkg["pixeliate"]["licence"] == "MIT" and "JaySpiffy" in pkg["pixeliate"]["author"]

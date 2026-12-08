@@ -35,6 +35,7 @@ the link where to get it, and Pixeliate tells the user which ones are missing.
 | `custom_nodes[]` with `name`, `url` | so it installs on a fresh ComfyUI |
 | `vram_gb` and `minutes` | the smallest card you tested, and the time you measured, not a guess |
 | `cloud` | if any node sends the prompt or pictures to a service: who is billed. The checker refuses a graph with cloud nodes and `"cloud": null` |
+| `no_preview` | a sentence, when you cannot make a preview (a card you do not have): it replaces preview.png / preview.gif |
 | `licence` | the licence of **your workflow file** (MIT, Apache-2.0, CC0-1.0, CC-BY-4.0, ...) |
 | `params[]` | the knobs the user gets in the Advanced panel and that the chat fills ("16 colours") |
 

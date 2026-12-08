@@ -36,6 +36,7 @@ In ComfyUI, right-click a node › **Title**.
 | `px:size` | a node with `width` and `height` | width, height | all |
 | `px:guide` | a LoadImage | the guide picture | image, views, creature |
 | `px:image` | a LoadImage | the start frame | animation, **required** |
+| `px:last` | a second LoadImage | the last frame of a first/last-frame graph; with none given, the app sends the start frame again, so the clip loops | animation, optional |
 | `px:frames` | a node with `length` / `frames` / `num_frames` / `video_length` | the frame count | animation, creature |
 | `px:mask` | a LoadImageMask (channel red) or a LoadImage | the mask picture: white = the area to change, black = keep | retouch (optional for upscale and background removal) |
 | `px:param:<id>` | any node | the input named in the package's `params` (section 4) | all |
