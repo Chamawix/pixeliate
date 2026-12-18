@@ -880,6 +880,28 @@
 /* ── The import wizard (three steps in one dialog) ─────────── */
 .engine-import-card { width: 720px; text-align: left; }
 .engine-import-body { max-height: 52vh; overflow-y: auto; }
+
+/* Prepare a workflow (2026-12-09): the missing models / custom nodes, ticked licence by licence. */
+.engine-prepare-card { width: 680px; text-align: left; }
+.engine-prepare-body { max-height: 58vh; overflow-y: auto; }
+.prep-group { margin: 10px 0 4px; }
+.prep-group > b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.prep-group ul { margin: 0; padding: 0; list-style: none; }
+.prep-item { border: 1px solid var(--line, #333); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+.prep-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prep-item-head b { font-size: 12px; }
+.prep-licence { color: var(--text-mute); font-size: 10px; flex: 1 1 260px; }
+.prep-link { background: none; border: 0; padding: 0; color: var(--accent, #6aa9ff); font-size: 10px; cursor: pointer; text-decoration: underline; }
+.prep-accept { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; cursor: pointer; }
+.prep-manual { margin: 6px 0 0; color: var(--text-mute); font-size: 10px; }
+.prep-progress { margin: 10px 0; }
+.prep-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.prep-bar > span { display: block; height: 100%; background: var(--accent, #6aa9ff); transition: width .2s; }
+.prep-ok { color: var(--green, #57c46b); font-size: 12px; }
+.prep-fail { color: var(--red, #e06060); font-size: 11px; }
+.prep-fail ul { margin: 4px 0 0; padding-left: 18px; }
+.prefs-engine-prepare, .flow-prepare { flex: none; }
+.wizard-prepare { margin: 8px 0; }
 .wizard-steps {
   display: flex;
   gap: 6px;

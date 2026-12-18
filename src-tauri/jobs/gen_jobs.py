@@ -1394,6 +1394,28 @@ def job_flows_save(job, params):
     return 0
 
 
+def job_install_deps(job, params):
+    """Installe les prerequis acceptes d'un workflow (modeles + custom_nodes), 2026-12-09.
+
+    params: {engine_id, accept: ["model:unet/x.gguf", "node:ComfyUI-GGUF"], pip?: bool}
+    """
+    engine_id = str(params.get("engine_id") or "").strip()
+    if not engine_id:
+        raise JobError("parametre 'engine_id' manquant")
+    import deps_install  # lazy: le registre des moteurs n'a pas besoin de lui
+    try:
+        engine = engines.get_engine(engine_id)
+        res = deps_install.install(job, engine, params.get("accept") or [],
+                                   pip=bool(params.get("pip", True)))
+    except (engines.EngineError, deps_install.DepsError) as exc:
+        raise JobError(str(exc))
+    for warning in res.get("warnings") or []:
+        job.log(warning)
+    engine = engines.public_engine(engines.get_engine(engine_id))
+    job.result(engine=engine, **res)
+    return 0
+
+
 # ---------------------------------------------------------------- capabilities / ComfyUI (CPU, autonome)
 def _gallery_count():
     """Le nombre de workflows de la galerie (community-workflows/index.json, fourni avec l'app)."""
@@ -1459,6 +1481,7 @@ JOBS = {
     "engine_remove": job_engine_remove,
     "flows_get": job_flows_get,
     "flows_save": job_flows_save,
+    "install_deps": job_install_deps,
     "comfy_answer": job_comfy_answer,
     "capabilities": job_capabilities,
     "comfy_set_root": job_comfy_set_root,

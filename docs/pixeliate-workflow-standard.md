@@ -103,7 +103,13 @@ Without Pixeliate (the workflow run from ComfyUI's own page), `PxAsk` answers it
 - `tool`: only for `retouch`. `inpaint`, `upscale` or `remove_background`: the editor button this workflow fills. Mes créations keeps one default workflow per tool (one select each). A bare `retouch` file with no `tool` is guessed from its nodes (a `PxKeyBackground` = background removal, a sampler = inpaint, an `ImageScaleBy` = upscale). A bare file with a node titled `px:mask` is guessed as `retouch`.
 - `pixelized`: `true` when the workflow's outputs are already sprites (128 px, one palette per clip). `run_archetype` then copies them as they are and does not pixelise them a second time. The blob creature package (`px_blob_creature`, lot B) sets it. Absent or `false` = pixelised by Pixeliate, as before.
 - `params`: knobs the workflow offers. Each one targets the node titled `px:param:<id>` and its input `input`. They appear in the app's *Advanced* panel, and the chat fills them from the request ("a knight, 16 colours, 8 frames").
-- `models`: checked against ComfyUI's model folders (*installed* / *missing: file*). Pixeliate never downloads by itself.
+- `models`: checked against ComfyUI's model folders (*installed* / *missing: file*). Each entry may add
+  `"download"` (a direct `https://` link to the file) and `"sha256"`; after the user ticks that model's licence,
+  *Mes créations › Prepare* downloads it into `ComfyUI/models/<folder>/`. With no `download`, the app shows the
+  model's page and the exact path to put the file in: it never guesses a URL.
+- `custom_nodes`: a name, or `{"name", "url"}`. After consent, the same panel installs it from its GitHub zip
+  (the Pixeliate pack is copied from the app itself) and runs its `requirements.txt` with ComfyUI's Python.
+  Installing a custom node runs third-party code: the panel says so before anything happens.
 - `tiers`: the machine tiers it was tested on (`none`, `light`, `full`, `high`). Pixeliate's own workflows are tested before they are shipped.
 - `cloud`: `null`, or `{"provider": "kling", "billing": "comfy.org credits"}` (ComfyUI API nodes) or `{"provider": "minimax", "billing": "your own key"}` (a community node). Marked *online* in the app: the prompt and the input pictures leave the machine.
 

@@ -51,8 +51,13 @@ the chat (`PxAsk` asks you a question, `PxPreview` shows a partial result).
 | 16 GB+ GPU | Video workflows for animation (a Wan 2.2 14B example is in the gallery) |
 | No usable GPU | The full editor, plus cloud workflows you plug in yourself |
 
-Pixeliate never downloads models by itself: it checks which models a workflow needs, tells you which are
-missing and where to get them, and shows each model's licence.
+Pixeliate checks which models and custom nodes a workflow needs and shows each licence. *Prepare* (Mes créations)
+installs them for you **after you tick the licences**: models with a direct link are downloaded into ComfyUI's
+folders, custom nodes from their GitHub page. A model without a direct link says exactly where its file goes;
+Pixeliate never guesses a URL.
+
+New to the app? [docs/FIRST-LAUNCH.md](docs/FIRST-LAUNCH.md) walks through the installer, ComfyUI, Prepare and
+what to expect on a 6 GB card.
 
 **Platforms.** Windows is tested. Linux (x86_64) and macOS (Apple Silicon and Intel) builds are **experimental,
 untested and unsigned**. On macOS, right-click the app and choose Open the first time.

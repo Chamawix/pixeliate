@@ -454,7 +454,8 @@ def test_engines_list_expose_les_slots_et_les_flux_branches(tmp_path):
     # la forme de l'objet
     e = by_id["krea2_q2"]
     assert set(e) == {"id", "archetype", "slot", "params", "label", "notes", "source", "status", "missing",
-                       "models", "vram_gb", "minutes", "cloud", "roles", "asks", "tool"}, sorted(e)
+                       "models", "custom_nodes", "missing_nodes", "vram_gb", "minutes", "cloud", "roles",
+                       "asks", "tool"}, sorted(e)
     assert e["archetype"] == "image" and e["params"] == [], e
     assert by_id["wan22_i2v_14b"]["archetype"] == "animation", by_id["wan22_i2v_14b"]
     assert r["archetypes"] == ["image", "views", "animation", "creature", "retouch"], r
@@ -463,8 +464,9 @@ def test_engines_list_expose_les_slots_et_les_flux_branches(tmp_path):
     assert e["minutes"] == 5 and e["vram_gb"] > 0 and e["cloud"] is None
     assert set(e["roles"]) == {"prompt", "negative", "seed", "size", "guide", "image", "last", "frames", "mask", "output"}
     for model in e["models"]:
-        assert set(model) <= {"file", "folder", "licence", "url"}, model
+        assert set(model) <= {"file", "folder", "licence", "url", "download", "sha256", "size_gb"}, model
         assert model["file"] and model["licence"]
+    assert [n["name"] for n in e["custom_nodes"]] == ["ComfyUI-GGUF", "comfyui-krea2edit"], e["custom_nodes"]
 
 
 def test_les_moteurs_deposes_dans_le_dossier_workflows_sont_vus(tmp_path):

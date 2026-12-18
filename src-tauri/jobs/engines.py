@@ -193,6 +193,32 @@ def comfy_models_dir() -> Path | None:
     return Path(found["models"]) if found else None
 
 
+def comfy_custom_nodes_dir() -> Path | None:
+    """Le dossier custom_nodes de ComfyUI, ou None (les noeuds tiers sont alors manquants)."""
+    env = (os.environ.get("PIXELIATE_COMFY_CUSTOM_NODES") or "").strip()
+    if env:
+        return Path(env)
+    found = comfy_locate.comfy_paths()
+    return Path(found["custom_nodes"]) if found and found.get("custom_nodes") else None
+
+
+def _node_present(name: str) -> bool:
+    """Le dossier d'un custom_node existe-t-il ? La comparaison ignore la casse et le prefixe « ComfyUI- »."""
+    root = comfy_custom_nodes_dir()
+    if root is None or not root.is_dir():
+        return False
+    wanted = re.sub(r"^comfyui[-_ ]*", "", str(name or "").strip().lower())
+    if not wanted:
+        return False
+    for child in root.iterdir():
+        if not child.is_dir():
+            continue
+        stem = re.sub(r"^comfyui[-_ ]*", "", child.name.lower())
+        if stem == wanted:
+            return True
+    return False
+
+
 def user_dir() -> Path:
     return px_paths.user_dir()
 
@@ -245,6 +271,9 @@ def public_engine(engine: dict) -> dict:
         "status": engine.get("status", "installed"),
         "missing": engine.get("missing") or [],
         "models": engine.get("models") or [],
+        # les noeuds ComfyUI tiers du paquet, et ceux qui manquent (installation assistee, 2026-12-09)
+        "custom_nodes": engine.get("custom_nodes") or [],
+        "missing_nodes": engine.get("missing_nodes") or [],
         "vram_gb": engine.get("vram_gb"),
         "minutes": engine.get("minutes"),
         "cloud": engine.get("cloud"),
@@ -308,7 +337,40 @@ def _models_from_meta(models) -> list[dict]:
                  "licence": str(m.get("licence") or m.get("license") or "à vérifier")}
         if m.get("url"):
             entry["url"] = str(m["url"])
+        # installation assistee (standard v2, 2026-12-09) : un lien direct et son empreinte, facultatifs
+        if m.get("download"):
+            entry["download"] = str(m["download"])
+        if m.get("sha256"):
+            entry["sha256"] = str(m["sha256"]).lower()
+        if isinstance(m.get("size_gb"), (int, float)) and not isinstance(m.get("size_gb"), bool):
+            entry["size_gb"] = float(m["size_gb"])
         out.append(entry)
+    return out
+
+
+# Les custom_nodes d'un paquet (standard v2) : une chaine (nom connu) ou {"name", "url"}.
+CUSTOM_NODE_HOMES = {
+    "comfyui-pixeliate": "https://github.com/Chamawix/pixeliate/tree/main/comfyui-pixeliate",
+    "ComfyUI-GGUF": "https://github.com/city96/ComfyUI-GGUF",
+    "comfyui-krea2edit": "https://github.com/lbouaraba/comfyui-krea2edit",
+}
+
+
+def _custom_nodes_from_meta(nodes) -> list[dict]:
+    """-> [{"name", "url"}] (sans doublon, ordre du paquet). Une chaine prend son depot connu."""
+    out, seen = [], set()
+    for item in nodes or []:
+        if isinstance(item, str):
+            name, url = item.strip(), ""
+        elif isinstance(item, dict):
+            name = str(item.get("name") or "").strip()
+            url = str(item.get("url") or "").strip()
+        else:
+            continue
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        out.append({"name": name, "url": url or CUSTOM_NODE_HOMES.get(name, "")})
     return out
 
 
@@ -1011,10 +1073,16 @@ def _read_json(path: Path):
 
 
 def _refresh_status(engine: dict) -> dict:
-    """L'etat du moteur : installe / manquant (fichiers) / en ligne (cloud)."""
+    """L'etat du moteur : installe / manquant (fichiers ou custom_nodes) / en ligne (cloud)."""
     missing = [m for m in engine.get("models") or []
                if isinstance(m, dict) and not _model_present(m)]
     engine["missing"] = ["%s/%s" % (m.get("folder") or "", m.get("file") or "") for m in missing]
+    # les custom_nodes manquants sont exposes a part : ils ne changent pas `status` (le contrat
+    # des tests et de l'interface : « missing » parle des fichiers de modeles). L'interface les
+    # affiche et propose « Preparer » des qu'il en manque un.
+    missing_nodes = [n for n in engine.get("custom_nodes") or []
+                     if isinstance(n, dict) and not _node_present(n.get("name") or "")]
+    engine["missing_nodes"] = missing_nodes
     if missing:
         engine["status"] = "missing"
     elif engine.get("cloud"):
@@ -1027,7 +1095,7 @@ def _refresh_status(engine: dict) -> dict:
 def _build_engine(eid: str, workflow: dict, source: str, slot: str | None = None,
                   label=None, notes=None, models=None, vram_gb=None, minutes=None,
                   cloud=None, archetype: str | None = None, params=None, tool: str | None = None,
-                  pixelized: bool = False) -> dict:
+                  pixelized: bool = False, custom_nodes=None) -> dict:
     archetype = resolve_archetype(archetype, slot, workflow)
     roles, warnings = detect_roles(workflow, archetype=archetype)
     specs, param_warnings = normalize_params(params)
@@ -1044,6 +1112,7 @@ def _build_engine(eid: str, workflow: dict, source: str, slot: str | None = None
         "roles": roles,
         "params": specs,
         "models": models or [],
+        "custom_nodes": _custom_nodes_from_meta(custom_nodes),
         "vram_gb": vram_gb,
         "minutes": minutes,
         "cloud": cloud if isinstance(cloud, dict) else None,
@@ -1093,6 +1162,7 @@ def builtin_engines() -> list[dict]:
             params=meta.get("params"),
             label=meta.get("name"), notes=meta.get("notes"),
             models=_models_from_meta(meta.get("models")),
+            custom_nodes=meta.get("custom_nodes"),
             vram_gb=meta.get("vram_gb"), minutes=_minutes_of(meta.get("minutes")),
             cloud=meta.get("cloud"), tool=meta.get("tool"), pixelized=meta.get("pixelized") is True))
     for defn in BARE_BUILTIN:
@@ -1124,6 +1194,7 @@ def user_engines() -> list[dict]:
             params=data.get("params"),
             label=data.get("label"), notes=data.get("notes"),
             models=data.get("models") or _models_from_refs(workflow_model_refs(wf)),
+            custom_nodes=data.get("custom_nodes"),
             vram_gb=data.get("vram_gb"), minutes=data.get("minutes"), cloud=data.get("cloud"),
             tool=data.get("tool"), pixelized=data.get("pixelized") is True))
         taken.add(eid)
@@ -1150,6 +1221,7 @@ def user_engines() -> list[dict]:
             notes=(meta.get("notes") if is_package else None),
             models=(_models_from_meta(meta.get("models")) if is_package
                     else _models_from_refs(workflow_model_refs(wf))),
+            custom_nodes=(meta.get("custom_nodes") if is_package else None),
             vram_gb=(meta.get("vram_gb") if is_package else None),
             minutes=(_minutes_of(meta.get("minutes")) if is_package else None),
             cloud=(meta.get("cloud") if is_package else None),
@@ -1271,6 +1343,7 @@ def import_workflow(json_text: str, label=None, slot=None, dry_run: bool = False
         notes=(meta.get("notes") if is_package else None),
         models=(_models_from_meta(meta.get("models")) if is_package
                 else _models_from_refs(workflow_model_refs(wf))),
+        custom_nodes=(meta.get("custom_nodes") if is_package else None),
         vram_gb=(meta.get("vram_gb") if is_package else None),
         minutes=(_minutes_of(meta.get("minutes")) if is_package else None),
         cloud=(meta.get("cloud") if is_package else None),
@@ -1281,8 +1354,9 @@ def import_workflow(json_text: str, label=None, slot=None, dry_run: bool = False
     if not dry_run:
         directory = engines_dir()
         directory.mkdir(parents=True, exist_ok=True)
-        saved = {k: engine[k] for k in ("id", "archetype", "slot", "label", "notes", "models", "vram_gb",
-                                        "minutes", "cloud", "workflow", "roles", "params", "tool", "pixelized")}
+        saved = {k: engine[k] for k in ("id", "archetype", "slot", "label", "notes", "models", "custom_nodes",
+                                        "vram_gb", "minutes", "cloud", "workflow", "roles", "params", "tool",
+                                        "pixelized")}
         saved["created"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         (directory / ("%s.json" % engine_id)).write_text(
             json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")

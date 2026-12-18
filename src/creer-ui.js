@@ -301,6 +301,8 @@ function normaliseEngines(res) {
       status: e.status === 'missing' ? 'missing' : (e.status === 'online' ? 'online' : 'installed'),
       missing: Array.isArray(e.missing) ? e.missing : [],
       models: Array.isArray(e.models) ? e.models : [],
+      custom_nodes: Array.isArray(e.custom_nodes) ? e.custom_nodes : [],
+      missing_nodes: Array.isArray(e.missing_nodes) ? e.missing_nodes : [],
       cloud: e.cloud || null,
       roles: e.roles || {},
       params: normaliseParams(e.params),
@@ -506,6 +508,9 @@ function engineStatusText(engine) {
       ? t('proto.engines.status_missing_file', { file: miss })
       : t('proto.engines.status_missing');
   }
+  if (engine.missing_nodes && engine.missing_nodes.length) {
+    return t('proto.engines.status_missing_node', { name: engine.missing_nodes[0].name || '' });
+  }
   if (engine.status === 'online') return t('proto.engines.status_online');
   if (engine.source === 'user') return t('proto.engines.status_imported');
   return t('proto.engines.status_installed');
@@ -556,7 +561,7 @@ function describeReal(engine) {
     perImage: engineMinutes(engine),
     fit: '',
     lic: engine.licence || '',
-    state: engine.status === 'missing'
+    state: (engine.status === 'missing' || (engine.missing_nodes && engine.missing_nodes.length))
       ? 'missing'
       : (engine.status === 'online' ? 'online' : (engine.source === 'user' ? 'imported' : 'installed')),
     statusText: engineStatusText(engine),
@@ -3718,6 +3723,9 @@ function archetypeCardHtml(archetype) {
       <div class="creation-pick">
         <select class="dropdown flow-engine-select" data-archetype="${archetype}">${archetypeOptions(archetype)}</select>
         ${d ? `<span class="flow-status ${descStateClass(d)}">${esc(d.statusText)}</span>` : ''}
+        ${eng && missingDepCount(eng)
+          ? `<button type="button" class="ai-btn-secondary flow-prepare" data-prepare="${esc(eng.id)}">${esc(t('proto.prep.button'))}</button>`
+          : ''}
         ${d && d.note ? noteLineHtml(d.note) : ''}
       </div>
       ${noWorkflow ? noWorkflowLineHtml(archetype) : ''}
@@ -4073,6 +4081,9 @@ function renderPrefs() {
     body.querySelectorAll('.retouch-tool-select').forEach((sel) => {
       sel.addEventListener('change', () => setRetouchEngine(sel.dataset.tool, sel.value));
     });
+    body.querySelectorAll('.prefs-creations [data-prepare]').forEach((b) => {
+      b.addEventListener('click', () => openPrepare(b.dataset.prepare));
+    });
     renderEngineList(body.querySelector('#prefs-engine-list'));
     const imp = body.querySelector('#prefs-import-workflow');
     if (imp) imp.addEventListener('click', () => openImportDialog('', ''));
@@ -4136,6 +4147,10 @@ function renderEngineList(container) {
       const remove = e.source === 'user'
         ? `<button type="button" class="ai-btn-secondary prefs-engine-remove" data-remove="${esc(e.id)}">${esc(t('proto.engines.remove'))}</button>`
         : '';
+      const need = missingDepCount(e);
+      const prepare = need
+        ? `<button type="button" class="ai-btn-secondary prefs-engine-prepare" data-prepare="${esc(e.id)}">${esc(t('proto.prep.button'))}</button>`
+        : '';
       return `<div class="prefs-engine-row" data-engine="${esc(e.id)}">
         <div class="prefs-engine-row-main">
           <b>${esc(d.label)}</b>
@@ -4146,12 +4161,16 @@ function renderEngineList(container) {
         <div class="prefs-engine-row-meta">
           <span>${esc(d.time)}</span><span>${esc(d.lic)}</span>
         </div>
+        ${prepare}
         ${remove}
       </div>`;
     })
     .join('');
   container.querySelectorAll('[data-remove]').forEach((b) => {
     b.addEventListener('click', () => askRemoveEngine(b.dataset.remove, b));
+  });
+  container.querySelectorAll('[data-prepare]').forEach((b) => {
+    b.addEventListener('click', () => openPrepare(b.dataset.prepare));
   });
 }
 
@@ -4636,6 +4655,185 @@ function closeImportDialog() {
 }
 
 // ────────────────────────────────────────────────────────────
+// PREPARE — the missing models and custom nodes of a workflow (2026-12-09)
+// The rule the author asked for: nothing downloads before its licence is
+// ticked, then one button installs what was ticked.
+// ────────────────────────────────────────────────────────────
+
+let prepareState = null;      // {engineId, checked:Set, busy, pct, message, failed, warnings, done}
+let prepareRenderAt = 0;
+
+/** How many files / nodes a workflow still lacks. */
+function missingDepCount(eng) {
+  return ((eng && eng.missing) ? eng.missing.length : 0) + ((eng && eng.missing_nodes) ? eng.missing_nodes.length : 0);
+}
+
+/** "folder/file" of a model, the backend's spelling. */
+function modelRel(m) {
+  return m && m.folder ? `${m.folder}/${m.file}` : String((m && m.file) || '');
+}
+
+function openLink(url) {
+  const text = String(url || '');
+  if (!/^https:\/\//i.test(text)) return;
+  if (fakeOpener) { fakeOpener(text); return; }
+  import('@tauri-apps/api/core')
+    .then(({ invoke }) => invoke('plugin:shell|open', { path: text }))
+    .catch((err) => Pixeliate.log(`[open] ${(err && err.message) || err}`, 'error'));
+}
+
+function openPrepare(engineId) {
+  const eng = engineById(engineId);
+  if (!eng) return;
+  prepareState = { engineId, checked: new Set(), busy: false, pct: null, message: '', failed: [], warnings: [], done: false };
+  const modal = $('#engine-prepare-modal');
+  if (modal) modal.style.display = 'flex';
+  renderPrepare();
+}
+
+function closePrepare() {
+  const modal = $('#engine-prepare-modal');
+  if (modal) modal.style.display = 'none';
+  prepareState = null;
+}
+
+/** The missing models of an engine, in the order of its package. */
+function missingModelsOf(eng) {
+  const gone = new Set((eng && eng.missing) || []);
+  return ((eng && eng.models) || []).filter((m) => gone.has(modelRel(m)));
+}
+
+function renderPrepare() {
+  const body = $('#engine-prepare-body');
+  if (!body || !prepareState) return;
+  const eng = engineById(prepareState.engineId);
+  if (!eng) { body.innerHTML = `<p class="hint">${esc(t('proto.prep.engine_gone'))}</p>`; return; }
+  const models = missingModelsOf(eng);
+  const nodes = eng.missing_nodes || [];
+  const busy = prepareState.busy;
+  const comfy = (registry.caps && registry.caps.comfy) || null;
+
+  let html = `<p class="hint">${esc(t('proto.prep.intro'))}</p>`;
+  if (!models.length && !nodes.length && !prepareState.done) {
+    html += `<p class="prep-ok">${esc(t('proto.prep.nothing_to_do'))}</p>`;
+  }
+
+  if (models.length) {
+    const rows = models.map((m) => {
+      const key = `model:${modelRel(m)}`;
+      const checked = prepareState.checked.has(key) ? ' checked' : '';
+      const sep = comfy && comfy.models && comfy.models.includes('\\') ? '\\' : '/';
+      const dir = comfy && comfy.models ? `${comfy.models}${sep}${m.folder || ''}` : m.folder || '';
+      const open = m.url ? `<button type="button" class="prep-link" data-open="${esc(m.url)}">${esc(t('proto.prep.open'))}</button>` : '';
+      const install = m.download
+        ? `<label class="prep-accept"><input type="checkbox" data-accept="${esc(key)}"${checked}${busy ? ' disabled' : ''} />
+            <span>${esc(t('proto.prep.accept_model'))}</span></label>`
+        : `<p class="prep-manual">${esc(t('proto.prep.manual', { path: `${dir}${m.file ? sep + m.file : ''}` }))}</p>`;
+      return `<li class="prep-item" data-key="${esc(key)}">
+          <div class="prep-item-head"><b>${esc(String(m.file || ''))}</b>
+            <span class="prep-licence">${esc(m.licence || '')}</span>${open}</div>
+          ${install}
+        </li>`;
+    }).join('');
+    html += `<div class="prep-group"><b>${esc(t('proto.prep.models'))}</b><ul>${rows}</ul></div>`;
+  }
+
+  if (nodes.length) {
+    const rows = nodes.map((n) => {
+      const key = `node:${n.name}`;
+      const checked = prepareState.checked.has(key) ? ' checked' : '';
+      const open = n.url ? `<button type="button" class="prep-link" data-open="${esc(n.url)}">${esc(t('proto.prep.open'))}</button>` : '';
+      const install = n.url
+        ? `<label class="prep-accept"><input type="checkbox" data-accept="${esc(key)}"${checked}${busy ? ' disabled' : ''} />
+            <span>${esc(t('proto.prep.accept_node'))}</span></label>`
+        : `<p class="prep-manual">${esc(t('proto.prep.manual_node'))}</p>`;
+      return `<li class="prep-item" data-key="${esc(key)}">
+          <div class="prep-item-head"><b>${esc(n.name)}</b>${open}</div>
+          ${install}
+        </li>`;
+    }).join('');
+    html += `<div class="prep-group"><b>${esc(t('proto.prep.nodes'))}</b><ul>${rows}</ul></div>`;
+  }
+
+  const failures = prepareState.failed.length
+    ? `<div class="prep-fail"><b>${esc(t('proto.prep.failed', { count: prepareState.failed.length }))}</b><ul>${
+        prepareState.failed.map((f) => `<li>${esc(f.message || f.key)}</li>`).join('')}</ul></div>`
+    : '';
+  const ok = prepareState.done && !prepareState.failed.length
+    ? `<p class="prep-ok">${esc(t('proto.prep.done'))}</p>` : '';
+  const bar = busy
+    ? `<div class="prep-progress"><div class="prep-bar"><span style="width:${Math.max(2, Math.min(100, prepareState.pct || 2))}%"></span></div>
+        <p class="hint">${esc(prepareState.message || t('proto.prep.installing'))}</p></div>`
+    : '';
+  const install = (models.some((m) => m.download) || nodes.some((n) => n.url))
+    ? `<div class="engine-import-actions">
+        <button type="button" class="ai-btn-secondary" id="prep-close">${esc(t('proto.prep.close'))}</button>
+        <button type="button" class="ai-btn" id="prep-install"${busy ? ' disabled' : ''}>${esc(t('proto.prep.install'))}</button>
+      </div>` : '';
+
+  body.innerHTML = html + bar + failures + ok + install;
+  body.querySelectorAll('[data-accept]').forEach((box) => {
+    box.addEventListener('change', () => {
+      if (box.checked) prepareState.checked.add(box.dataset.accept);
+      else prepareState.checked.delete(box.dataset.accept);
+    });
+  });
+  body.querySelectorAll('[data-open]').forEach((b) => {
+    b.addEventListener('click', () => openLink(b.dataset.open));
+  });
+  const close = body.querySelector('#prep-close');
+  if (close) close.addEventListener('click', closePrepare);
+  const go = body.querySelector('#prep-install');
+  if (go) go.addEventListener('click', runPrepareInstall);
+}
+
+/** Install the ticked items. One job; its progress lines fill the bar. */
+async function runPrepareInstall() {
+  if (!prepareState || prepareState.busy) return;
+  const keys = Array.from(prepareState.checked);
+  if (!keys.length) {
+    Pixeliate.showToast(t('proto.prep.select_one'), 'error');
+    return;
+  }
+  prepareState.busy = true;
+  prepareState.pct = 0;
+  prepareState.message = t('proto.prep.installing');
+  prepareState.failed = [];
+  prepareState.warnings = [];
+  prepareState.done = false;
+  renderPrepare();
+  try {
+    const r = await runJob('install_deps', { engine_id: prepareState.engineId, accept: keys }, {
+      onProgress: (p) => {
+        if (!prepareState || !p) return;
+        if (p.pct !== undefined && p.pct !== null) prepareState.pct = Number(p.pct);
+        if (p.message) prepareState.message = p.message;
+        const now = Date.now();
+        if (now - prepareRenderAt > 250) { prepareRenderAt = now; renderPrepare(); }
+      },
+    });
+    const res = r.promise ? await r.promise : r;
+    prepareState.failed = (res && res.failed) || [];
+    prepareState.warnings = (res && res.warnings) || [];
+    prepareState.done = true;
+    await loadRegistry(true);
+    if (prepareState) {
+      prepareState.busy = false;
+      prepareState.pct = 100;
+    }
+  } catch (err) {
+    if (prepareState) {
+      prepareState.busy = false;
+      prepareState.failed = [{ message: (err && err.message) || String(err) }];
+    }
+  }
+  if (prepareState) {
+    if (!prepareState.failed.length) Pixeliate.showToast(t('proto.prep.done'), 'success');
+    renderPrepare();
+  }
+}
+
+// ────────────────────────────────────────────────────────────
 // Step 4 — « Essayer »: the imported workflow runs once on the fixed example
 // ────────────────────────────────────────────────────────────
 
@@ -4741,7 +4939,16 @@ function trialStatusHtml(trial) {
 function importStepTryHtml() {
   const trial = pendingImport.trial;
   const busy = trial && (trial.status === 'wait' || trial.status === 'run');
+  const importedId = pendingImport.imported && pendingImport.imported.id;
+  const imported = importedId ? engineById(importedId) : null;
+  const need = imported ? missingDepCount(imported) : 0;
+  // The workflow is added, but ComfyUI still lacks its files: one button, right here, opens the installer.
+  const prepare = need
+    ? `<div class="wizard-prepare"><p class="hint">${esc(t('proto.prep.need_line', { count: need }))}</p>
+        <button type="button" class="ai-btn-secondary" id="engine-import-prepare">${esc(t('proto.prep.button'))}</button></div>`
+    : '';
   return `<p class="hint">${esc(t('proto.engines.imported_next'))}</p>
+    ${prepare}
     <div class="wizard-try">
       <p class="hint wizard-try-example">${esc(t('proto.engines.try_intro', { example: TRIAL_DESCRIPTION }))}</p>
       <button type="button" class="ai-btn" id="engine-import-try"${busy ? ' disabled' : ''}>${esc(t('proto.engines.try_button'))}</button>
@@ -4755,6 +4962,14 @@ function importStepTryHtml() {
 function bindImportStepTry(body) {
   const tryBtn = body.querySelector('#engine-import-try');
   if (tryBtn) tryBtn.addEventListener('click', startTrial);
+  const prepBtn = body.querySelector('#engine-import-prepare');
+  if (prepBtn && pendingImport && pendingImport.imported) {
+    prepBtn.addEventListener('click', () => {
+      const id = pendingImport.imported.id;
+      closeImportDialog();
+      openPrepare(id);
+    });
+  }
   const close = body.querySelector('#engine-import-try-close');
   if (close) close.addEventListener('click', closeImportDialog);
   const thumb = body.querySelector('[data-try-thumb]');
@@ -4926,6 +5141,9 @@ function wire() {
   // Import a ComfyUI workflow (engine)
   const impClose = $('#engine-import-close');
   if (impClose) impClose.addEventListener('click', closeImportDialog);
+  // Prepare a workflow (its missing models / custom nodes)
+  const prepClose = $('#engine-prepare-close');
+  if (prepClose) prepClose.addEventListener('click', closePrepare);
 
   // Machine modal
   const machineGo = $('#machine-go');  if (machineGo) {
@@ -4965,6 +5183,9 @@ function wire() {
     if (e.key === 'Escape' && reportIsOpen()) {
       e.preventDefault();
       closeReportDialog();
+    } else if (e.key === 'Escape' && prepareState) {
+      e.preventDefault();
+      closePrepare();
     }
   });
 
@@ -5091,7 +5312,7 @@ function resetCreer() {
   if (bar) bar.style.display = 'none';
   const pop = document.getElementById('jobs-popover');
   if (pop) pop.style.display = 'none';
-  for (const id of ['machine-modal', 'prefs-modal', 'engine-import-modal', 'report-modal']) {
+  for (const id of ['machine-modal', 'prefs-modal', 'engine-import-modal', 'engine-prepare-modal', 'report-modal']) {
     const m = document.getElementById(id);
     if (m) m.style.display = 'none';
   }
@@ -5100,6 +5321,7 @@ function resetCreer() {
   installReport.text = '';
   installReport.url = '';
   pendingImport = null;
+  prepareState = null;
   renderJobs();
   updateJobsStatus();
   try { clearQualityOverlay(); } catch (e) { /* no overlay yet */ }
