@@ -102,7 +102,13 @@ Sans Pixeliate (le workflow lancé depuis la page de ComfyUI), `PxAsk` répond t
 - `archetype` : `image`, `views`, `animation`, `creature` ou `retouch` (le `slot` de la v1 = `image` / `animation` est toujours lu). Il décide **où** le workflow apparaît : un menu par archetype dans l'app.
 - `tool` : seulement pour `retouch`. `inpaint`, `upscale` ou `remove_background` : le bouton de l'éditeur que ce workflow remplit. Mes créations garde un workflow par défaut par outil (un menu chacun). Un fichier `retouch` nu sans `tool` est deviné d'après ses nœuds (un `PxKeyBackground` = retrait du fond, un échantillonneur = inpainting, un `ImageScaleBy` = agrandissement). Un fichier nu avec un nœud titré `px:mask` est deviné `retouch`.
 - `params` : réglages que le workflow propose. Chacun vise le nœud titré `px:param:<id>` et son entrée `input`. Ils apparaissent dans le panneau *Avancé* de l'app, et le chat les remplit à partir de la demande (« un chevalier, 16 couleurs, 8 images »).
-- `models` : vérifiés dans les dossiers de modèles de ComfyUI (*installé* / *manquant : fichier*). Pixeliate ne télécharge jamais rien tout seul.
+- `models` : vérifiés dans les dossiers de modèles de ComfyUI (*installé* / *manquant : fichier*). Chaque entrée peut
+  porter `"download"` (un lien direct `https://` vers le fichier) et `"sha256"` ; une fois la licence de ce modèle
+  cochée, *Mes créations › Préparer* le télécharge dans `ComfyUI/models/<dossier>/`. Sans `download`, l'app montre
+  la page du modèle et le chemin exact où mettre le fichier : elle ne devine jamais une URL.
+- `custom_nodes` : un nom, ou `{"name", "url"}`. Après accord, le même panneau l'installe depuis son zip GitHub
+  (le paquet Pixeliate est copié depuis l'application) et lance son `requirements.txt` avec le Python de ComfyUI.
+  Installer un custom_node exécute du code tiers : le panneau le dit avant toute chose.
 - `tiers` : les paliers de machine où il a été testé (`none`, `light`, `full`, `high`). Les workflows de Pixeliate sont testés avant d'être livrés.
 - `cloud` : `null`, ou `{"provider": "kling", "billing": "comfy.org credits"}` (nœuds API de ComfyUI) ou `{"provider": "minimax", "billing": "your own key"}` (un nœud de la communauté). Marqué *en ligne* dans l'app : le prompt et les images d'entrée quittent la machine.
 

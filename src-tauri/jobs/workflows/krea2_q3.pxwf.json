@@ -18,25 +18,29 @@
     "file": "Krea-2-Turbo-Q3_K_M.gguf",
     "folder": "unet",
     "licence": "Krea 2 Community License (free below 1 M USD yearly revenue, see url)",
-    "url": "https://www.krea.ai/krea-2-licensing"
+    "url": "https://www.krea.ai/krea-2-licensing",
+    "download": "https://huggingface.co/Abiray/Krea-2-Turbo-GGUF/resolve/main/Krea-2-Turbo-Q3_K_M.gguf"
    },
    {
     "file": "qwen3vl_4b_fp8_scaled.safetensors",
     "folder": "text_encoders",
     "licence": "Apache-2.0",
-    "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct"
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct",
+    "download": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors"
    },
    {
     "file": "qwen_image_vae.safetensors",
     "folder": "vae",
     "licence": "Apache-2.0 (Qwen-Image 1.x VAE; later Qwen-Image releases have other terms, check yours)",
-    "url": "https://huggingface.co/Qwen/Qwen-Image"
+    "url": "https://huggingface.co/Qwen/Qwen-Image",
+    "download": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors"
    },
    {
     "file": "krea2_identity_edit_v1_2.safetensors",
     "folder": "loras",
     "licence": "Krea 2 Community License (commercial use free below 1 M USD yearly revenue; this v1.2 file only, the V2 files have stricter terms)",
-    "url": "https://huggingface.co/conradlocke/krea2-identity-edit"
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit",
+    "download": "https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v1_2.safetensors"
    }
   ],
   "custom_nodes": [

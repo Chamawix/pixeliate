@@ -19,19 +19,22 @@
     "file": "Wan2.2-TI2V-5B-Q4_K_M.gguf",
     "folder": "unet",
     "licence": "Apache-2.0",
-    "url": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF"
+    "url": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF",
+    "download": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/main/Wan2.2-TI2V-5B-Q4_K_M.gguf"
    },
    {
     "file": "umt5-xxl-encoder-Q4_K_M.gguf",
     "folder": "text_encoders",
     "licence": "Apache-2.0",
-    "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf"
+    "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf",
+    "download": "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q4_K_M.gguf"
    },
    {
     "file": "Wan2.2_VAE.safetensors",
     "folder": "vae",
     "licence": "Apache-2.0",
-    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+    "download": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/main/VAE/Wan2.2_VAE.safetensors"
    }
   ],
   "custom_nodes": [

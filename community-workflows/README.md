@@ -32,6 +32,7 @@ the link where to get it, and Pixeliate tells the user which ones are missing.
 | Field | Why |
 |---|---|
 | `models[]` with `file`, `folder`, `licence`, `url` | people see what to download and whether they may use the result |
+| `models[].download` (optional) and `models[].sha256` (optional) | a direct https link lets *Prepare* download the file after the licence is ticked; the hash is checked when given |
 | `custom_nodes[]` with `name`, `url` | so it installs on a fresh ComfyUI |
 | `vram_gb` and `minutes` | the smallest card you tested, and the time you measured, not a guess |
 | `cloud` | if any node sends the prompt or pictures to a service: who is billed. The checker refuses a graph with cloud nodes and `"cloud": null` |

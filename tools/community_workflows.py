@@ -116,6 +116,12 @@ def check_entry(folder: Path) -> tuple[dict | None, list[str], list[str]]:
             warnings.append("models[%d] %s: non-commercial licence (%s): shown with a warning in the index" % (i, model["file"], mlic))
         if not str(model.get("url") or "").startswith("https://"):
             errors.append("models[%d] %s: an https url where to get it is required" % (i, model["file"]))
+        download = str(model.get("download") or "").strip()
+        if download and not download.startswith("https://"):
+            errors.append("models[%d] %s: download must be a direct https link" % (i, model["file"]))
+        sha = str(model.get("sha256") or "").strip()
+        if sha and not re.fullmatch(r"[0-9a-fA-F]{64}", sha):
+            errors.append("models[%d] %s: sha256 must be 64 hex characters" % (i, model["file"]))
     nodes_needed = meta.get("custom_nodes", [])
     if not isinstance(nodes_needed, list):
         errors.append('"custom_nodes" must be a list')

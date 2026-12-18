@@ -181,6 +181,30 @@ def test_import_workflow_detection(tmp_path):
     assert saved["roles"]["prompt"] == "4"
 
 
+def test_import_package_keeps_custom_nodes_and_download_links(tmp_path):
+    """Un paquet v2 garde ses custom_nodes et le lien direct de ses modeles (installation assistee)."""
+    sha = "a" * 64
+    pkg = {
+        "pixeliate": {
+            "standard": 2, "archetype": "image", "name": {"en": "P"}, "author": "t",
+            "models": [{"file": "a.gguf", "folder": "unet", "licence": "Apache-2.0",
+                        "url": "https://huggingface.co/o/r",
+                        "download": "https://huggingface.co/o/r/resolve/main/a.gguf", "sha256": sha}],
+            "custom_nodes": [{"name": "ComfyUI-GGUF", "url": "https://github.com/city96/ComfyUI-GGUF"}],
+        },
+        "workflow": WORKFLOW,
+    }
+    env = env_for(tmp_path, ["unet/a.gguf"])
+    r, _ = run("engine_import_workflow", {"json_text": json.dumps(pkg), "label": "P"}, tmp_path, env=env)
+    assert r["status"] == "ok", r
+    e = r["engine"]
+    assert e["models"][0]["download"].endswith("/a.gguf") and e["models"][0]["sha256"] == sha, e["models"]
+    assert [n["name"] for n in e["custom_nodes"]] == ["ComfyUI-GGUF"], e["custom_nodes"]
+    saved = json.loads((tmp_path / "user" / "engines" / ("%s.json" % e["id"])).read_text(encoding="utf-8"))
+    assert saved["custom_nodes"][0]["name"] == "ComfyUI-GGUF"
+    assert saved["models"][0]["download"].endswith("/a.gguf")
+
+
 def test_import_workflow_sans_sortie(tmp_path):
     env = env_for(tmp_path)
     broken = json.loads(json.dumps(WORKFLOW))

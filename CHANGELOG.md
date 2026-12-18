@@ -6,7 +6,14 @@ changes: they are always listed.
 
 ## [Unreleased]
 
-## [Unreleased]
+### Added
+- **Prepare a workflow in one panel.** Once a workflow is chosen (or imported), *Mes créations › Préparer* lists
+  the models and custom nodes it still needs, with their licences. Ticking a licence allows that download; the
+  button then downloads the models that carry a direct `download` link into `ComfyUI/models/` and installs the
+  custom nodes (their GitHub zip, and their `requirements.txt` with ComfyUI's Python). Nothing is fetched before
+  a licence is ticked, and a model with no direct link says exactly where to put its file.
+- Standard v2: `models[]` accepts `download` (direct https link) and `sha256`; `custom_nodes` accepts
+  `{"name", "url"}`.
 
 ### Changed
 - The monster chain (blob, and every rigged body shape) is shipped inside the app: the 3D scripts live in
